@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import ProductService from "../services/ProductService";
+import useCachedQuery from "./useCachedQuery";
+import { invalidate } from "../lib/queryCache";
+
+const EMPTY = [];
 
 function useProducts(options = {}) {
   const {
@@ -11,56 +15,38 @@ function useProducts(options = {}) {
     autoLoad = true,
   } = options;
 
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(autoLoad);
+  const key = `products:${JSON.stringify([vendorId, category, search, featured, includeUnavailable])}`;
+
+  const {
+    data: products,
+    loading: listLoading,
+    error: listError,
+    refresh,
+    mutate,
+  } = useCachedQuery(
+    key,
+    async () =>
+      (await ProductService.getProducts({ vendorId, category, search, featured, includeUnavailable })) || [],
+    { enabled: autoLoad, initial: EMPTY }
+  );
+
+  // used only by getProduct(), so loading one product still shows a spinner as before
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  const fetchProducts = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const data = await ProductService.getProducts({
-        vendorId,
-        category,
-        search,
-        featured,
-        includeUnavailable,
-      });
-
-      setProducts(data || []);
-
-      return data;
-    } catch (err) {
-      console.error("Failed to load products:", err);
-      setError(err.message || "Failed to load products.");
-      setProducts([]);
-
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, [vendorId, category, search, featured, includeUnavailable]);
-
-  useEffect(() => {
-    if (autoLoad) {
-      fetchProducts();
-    }
-  }, [autoLoad, fetchProducts]);
+  const fetchProducts = useCallback(() => refresh({ force: true }), [refresh]);
 
   const getProduct = async (id) => {
     try {
-      setLoading(true);
+      setBusy(true);
       setError(null);
-
       return await ProductService.getProductById(id);
     } catch (err) {
       console.error("Failed to load product:", err);
       setError(err.message || "Failed to load product.");
-
       return null;
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
   };
 
@@ -68,6 +54,7 @@ function useProducts(options = {}) {
     try {
       return await ProductService.createProduct(productData, imageUrl);
     } finally {
+      invalidate("products:");
       await fetchProducts();
     }
   };
@@ -76,22 +63,21 @@ function useProducts(options = {}) {
     try {
       return await ProductService.updateProduct(id, updates, imageUrl);
     } finally {
+      invalidate("products:");
       await fetchProducts();
     }
   };
 
   const deleteProduct = async (id) => {
     await ProductService.deleteProduct(id);
-
-    setProducts((current) =>
-      current.filter((product) => product.id !== id)
-    );
+    invalidate("products:");
+    mutate((current) => current.filter((product) => product.id !== id));
   };
 
   return {
     products,
-    loading,
-    error,
+    loading: listLoading || busy,
+    error: error || listError,
 
     fetchProducts,
     getProduct,

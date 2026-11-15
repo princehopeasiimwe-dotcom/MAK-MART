@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import useProducts from "../../hooks/useProducts";
+import useCategories from "../../hooks/useCategories";
 import useRatings from "../../hooks/useRatings";
 import { rankProducts } from "../../lib/ranking";
 import {
@@ -13,7 +14,6 @@ import {
 } from "../../lib/categoryTree";
 import { searchProducts } from "../../lib/productSearch";
 import { isOnPromo, sortPromos } from "../../lib/promo";
-import ProductService from "../../services/ProductService";
 import ProductGrid from "../../components/marketplace/productGrid";
 import ProductRow from "../../components/marketplace/ProductRow";
 import SearchBar from "../../components/marketplace/SearchBar";
@@ -103,15 +103,8 @@ function Products() {
     [rawProducts, vendorStats, productStats]
   );
 
-  const [categories, setCategories] = useState([]);
-  const [categoriesReady, setCategoriesReady] = useState(false);
-
-  useEffect(() => {
-    ProductService.getCategories()
-      .then(setCategories)
-      .catch(() => setCategories([]))
-      .finally(() => setCategoriesReady(true));
-  }, []);
+  const { categories, loading: categoriesLoading } = useCategories();
+  const categoriesReady = !categoriesLoading;
 
   const chain = useMemo(
     () => (category ? chainOf(categories, category) : []),

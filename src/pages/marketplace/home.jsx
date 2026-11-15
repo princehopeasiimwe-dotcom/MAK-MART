@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import useProducts from "../../hooks/useProducts";
+import useCategories from "../../hooks/useCategories";
 import useEvents from "../../hooks/useEvents";
-import ProductService from "../../services/ProductService";
 import ProductSection from "../../components/home/ProductSection";
 import CategoryChips from "../../components/home/CategoryChips";
 import ServicePreview from "../../components/home/ServicesPreview";
@@ -20,15 +20,11 @@ function Home() {
   const { products: allProducts, loading: allLoading } = useProducts({});
   const { events, loading: eventsLoading } = useEvents();
 
-  const [categories, setCategories] = useState([]);
-
-  useEffect(() => {
-    ProductService.getCategories()
-      .then((data) =>
-        setCategories(data.filter((category) => !category.parent_id).slice(0, 8))
-      )
-      .catch(() => setCategories([]));
-  }, []);
+  const { categories: allCategories } = useCategories();
+  const categories = useMemo(
+    () => allCategories.filter((category) => !category.parent_id).slice(0, 8),
+    [allCategories]
+  );
 
   // products on promotion come first on the home page
   const promos = useMemo(

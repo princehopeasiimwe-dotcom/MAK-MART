@@ -5,7 +5,6 @@ import { formatCurrency } from "../../utils/currency";
 import { formatDateTime } from "../../utils/formatters";
 import Loader from "../../components/common/loader";
 import EmptyState from "../../components/common/EmptyState";
-import RatingService from "../../services/ratingService";
 
 function VendorOrders() {
   const { vendor } = useAuth();
@@ -15,10 +14,6 @@ function VendorOrders() {
 
   const [loading, setLoading] =
     useState(true);
-
-  const [busyId, setBusyId] = useState(null);
-  const [error, setError] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!vendor?.id) return;
@@ -30,24 +25,7 @@ function VendorOrders() {
     };
 
     loadOrders();
-  }, [vendor?.id, reloadKey]);
-
-  const toggleDelivered = async (order) => {
-    setBusyId(order.id);
-    setError("");
-    try {
-      if (order.delivery_confirmed_at) {
-        await RatingService.unmarkOrderDelivered(order.id);
-      } else {
-        await RatingService.markOrderDelivered(order.id);
-      }
-      setReloadKey((k) => k + 1);
-    } catch (err) {
-      setError(err.message || "Could not update the order. Please try again.");
-    } finally {
-      setBusyId(null);
-    }
-  };
+  }, [vendor?.id]);
 
   if (loading) {
     return <Loader message="Loading orders..." />;
@@ -61,13 +39,7 @@ function VendorOrders() {
         </span>
 
         <h1>Orders</h1>
-        <p>
-          When you have handed an order over, tick <strong>Mark as delivered</strong>. The buyer is then
-          asked to rate you, and the sale is counted in your reports.
-        </p>
       </div>
-
-      {error && <div className="form-error">{error}</div>}
 
       {!orders.length ? (
         <EmptyState
@@ -101,26 +73,9 @@ function VendorOrders() {
                 </small>
               </div>
 
-              <div className="order-item__side">
-                <span>
-                  {order.status}
-                </span>
-
-                {order.status !== "cancelled" && (
-                  <button
-                    type="button"
-                    className={order.delivery_confirmed_at ? "secondary-button" : "primary-button"}
-                    disabled={busyId === order.id}
-                    onClick={() => toggleDelivered(order)}
-                  >
-                    {busyId === order.id
-                      ? "Saving..."
-                      : order.delivery_confirmed_at
-                      ? "Delivered ✓ (undo)"
-                      : "Mark as delivered"}
-                  </button>
-                )}
-              </div>
+              <span>
+                {order.status}
+              </span>
             </article>
           ))}
         </div>

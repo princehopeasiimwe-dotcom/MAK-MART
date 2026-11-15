@@ -10,6 +10,7 @@ import { formatCurrency } from "../../utils/currency";
 import { openWhatsApp } from "../../lib/whatsapp";
 
 import usePageSeo from "../../hooks/usePageSeo";
+import { peek } from "../../lib/queryCache";
 
 function EventDetails() {
   const { eventId } = useParams();
@@ -18,16 +19,21 @@ function EventDetails() {
   const { getEvent, loading } =
     useEvents({ autoLoad: false });
 
-  const [event, setEvent] =
-    useState(null);
+  const [event, setEvent] = useState(() => {
+    for (const key of ['events:[null,false]', 'events:[null,true]']) {
+      const hit = (peek(key) || []).find((item) => String(item.id) === String(eventId));
+      if (hit) return hit;
+    }
+    return null;
+  });
 
   usePageSeo({ title: event?.title || "Event", description: event?.description, image: event?.image_url });
 
   useEffect(() => {
-    getEvent(eventId).then(setEvent);
+    getEvent(eventId).then((result) => { if (result) setEvent(result); });
   }, [eventId]);
 
-  if (loading) {
+  if (loading && !event) {
     return <Loader message="Loading event..." />;
   }
 

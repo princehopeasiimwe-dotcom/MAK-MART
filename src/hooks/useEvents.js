@@ -1,93 +1,70 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import EventService from "../services/eventService";
+import useCachedQuery from "./useCachedQuery";
+import { invalidate } from "../lib/queryCache";
+
+const EMPTY = [];
 
 function useEvents(options = {}) {
-  const {
-    createdBy = null,
-    upcomingOnly = false,
-    autoLoad = true,
-  } = options;
+  const { createdBy = null, upcomingOnly = false, autoLoad = true } = options;
 
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(autoLoad);
+  const key = `events:${JSON.stringify([createdBy, upcomingOnly])}`;
+
+  const {
+    data: events,
+    loading: listLoading,
+    error: listError,
+    refresh,
+    mutate,
+  } = useCachedQuery(
+    key,
+    async () => (await EventService.getEvents({ createdBy, upcomingOnly })) || [],
+    { enabled: autoLoad, initial: EMPTY }
+  );
+
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  const fetchEvents = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const data = await EventService.getEvents({
-        createdBy,
-        upcomingOnly,
-      });
-
-      setEvents(data || []);
-
-      return data;
-    } catch (err) {
-      console.error("Failed to load events:", err);
-      setError(err.message || "Failed to load events.");
-      setEvents([]);
-
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, [createdBy, upcomingOnly]);
-
-  useEffect(() => {
-    if (autoLoad) {
-      fetchEvents();
-    }
-  }, [autoLoad, fetchEvents]);
+  const fetchEvents = useCallback(() => refresh({ force: true }), [refresh]);
 
   const getEvent = async (id) => {
     try {
-      setLoading(true);
+      setBusy(true);
       setError(null);
-
       return await EventService.getEventById(id);
     } catch (err) {
       console.error("Failed to load event:", err);
       setError(err.message || "Failed to load event.");
-
       return null;
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
   };
 
   const createEvent = async (eventData) => {
-    const newEvent =
-      await EventService.createEvent(eventData);
-
+    const newEvent = await EventService.createEvent(eventData);
+    invalidate("events:");
     await fetchEvents();
-
     return newEvent;
   };
 
   const updateEvent = async (id, updates) => {
-    const updatedEvent =
-      await EventService.updateEvent(id, updates);
-
+    const updatedEvent = await EventService.updateEvent(id, updates);
+    invalidate("events:");
     await fetchEvents();
-
     return updatedEvent;
   };
 
   const deleteEvent = async (id) => {
     await EventService.deleteEvent(id);
-
-    setEvents((current) =>
-      current.filter((event) => event.id !== id)
-    );
+    invalidate("events:");
+    mutate((current) => current.filter((event) => event.id !== id));
   };
 
   return {
     events,
-    loading,
-    error,
+    loading: listLoading || busy,
+    error: error || listError,
 
     fetchEvents,
     getEvent,

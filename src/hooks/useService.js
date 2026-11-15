@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import ServiceService from "../services/services";
+import { fetchCached, peek } from "../lib/queryCache";
 
 function useService(serviceId = null) {
   const [service, setService] = useState(null);
@@ -32,12 +33,17 @@ function useService(serviceId = null) {
   }, [serviceId]);
 
   const fetchServices = useCallback(async (filters = {}) => {
+    const key = `services:${JSON.stringify(filters)}`;
+    const cached = peek(key);
+
     try {
-      setLoading(true);
       setError(null);
 
-      const data =
-        await ServiceService.getServices(filters);
+      // show the last list straight away; only spin when there is nothing yet
+      if (cached) setServices(cached);
+      else setLoading(true);
+
+      const data = await fetchCached(key, () => ServiceService.getServices(filters), { force: true });
 
       setServices(data || []);
 

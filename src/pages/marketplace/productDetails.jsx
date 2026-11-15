@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import useProducts from "../../hooks/useProducts";
+import { peek } from "../../lib/queryCache";
 import { useCart } from "../../context/CartContext";
 import Loader from "../../components/common/loader";
 import ErrorMessage from "../../components/common/ErrorMessage";
@@ -39,8 +40,18 @@ function ProductDetails() {
 
   const [signInOpen, setSignInOpen] = useState(false);
 
-  const [product, setProduct] =
-    useState(null);
+  // If the product is already in a list we loaded, show it straight away
+  // and refresh it in the background.
+  const [product, setProduct] = useState(() => {
+    for (const key of [
+      'products:[null,null,"",false,false]',
+      'products:[null,null,"",true,false]',
+    ]) {
+      const hit = (peek(key) || []).find((item) => String(item.id) === String(productId));
+      if (hit) return hit;
+    }
+    return null;
+  });
 
   const [orderModalOpen, setOrderModalOpen] =
     useState(false);
@@ -51,16 +62,16 @@ function ProductDetails() {
 
   useEffect(() => {
     getProduct(productId).then((result) => {
-      setProduct(result);
+      if (result) setProduct(result);
       if (result?.id) trackProductView(result.id);
     });
   }, [productId]);
 
-  if (loading) {
+  if (loading && !product) {
     return <Loader message="Loading product..." />;
   }
 
-  if (error) {
+  if (error && !product) {
     return (
       <ErrorMessage
         message={error}

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import ServiceCard from "../../components/services/ServiceCard";
 import useService from "../../hooks/useService";
 import useRatings from "../../hooks/useRatings";
@@ -13,8 +13,10 @@ function Services() {
 
 	const { providerStats, serviceStats } = useRatings();
 
+	const [loaded, setLoaded] = useState(false);
+
 	useEffect(() => {
-		fetchServices();
+		fetchServices().finally(() => setLoaded(true));
 	}, [fetchServices]);
 
 	return (
@@ -27,7 +29,7 @@ function Services() {
 
 			{loading && <p>Loading services...</p>}
 			{error && <p role="alert">{error}</p>}
-			{!loading && !error && services.length === 0 && (
+			{loaded && !loading && !error && services.length === 0 && (
 				<div className="empty-state">
 					<h2>No services available yet.</h2>
 					<p>Check back soon.</p>

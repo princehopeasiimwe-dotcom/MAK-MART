@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import useCachedQuery from "../../hooks/useCachedQuery";
 import useRatings from "../../hooks/useRatings";
 import { rankVendors } from "../../lib/ranking";
 import { supabase } from "../../lib/supabase";
@@ -11,35 +12,22 @@ import usePageSeo from "../../hooks/usePageSeo";
 function Vendors() {
   usePageSeo({ title: "Campus vendors", description: "Meet the verified student vendors selling on MAK MART at Makerere University." });
 
-  const [vendors, setVendors] =
-    useState([]);
-
-  const [loading, setLoading] =
-    useState(true);
+  const { data: vendors, loading } = useCachedQuery(
+    "vendors:active",
+    async () => {
+      const { data, error } = await supabase
+        .from("vendors")
+        .select("*")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    { initial: [] }
+  );
 
   const { vendorStats } = useRatings();
   const ranked = useMemo(() => rankVendors(vendors, vendorStats), [vendors, vendorStats]);
-
-  useEffect(() => {
-    const loadVendors = async () => {
-      const { data, error } =
-        await supabase
-          .from("vendors")
-          .select("*")
-          .eq("is_active", true)
-          .order("created_at", {
-            ascending: false,
-          });
-
-      if (!error) {
-        setVendors(data || []);
-      }
-
-      setLoading(false);
-    };
-
-    loadVendors();
-  }, []);
 
   if (loading) {
     return (
