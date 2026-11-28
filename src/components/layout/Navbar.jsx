@@ -69,7 +69,7 @@ function Navbar() {
           <input
             name="search"
             type="search"
-            placeholder="Search products, services and more..."
+            placeholder="Find products, deals, services..."
             aria-label="Search"
           />
           <button type="submit">Search</button>
@@ -114,48 +114,15 @@ function Navbar() {
         </div>
       </div>
 
-      <nav className="mm-nav" aria-label="Main">
+      <nav className="mm-nav mm-nav-refresh" aria-label="Main">
         <div className="mm-nav__scroll mm-container">
-          <NavLink to="/" end className="mm-nav__link">
-            Home
-          </NavLink>
-
-          <div className="mm-nav__dropdown" ref={marketRef}>
-            <NavLink
-              to="/marketplace/products"
-              className="mm-nav__link"
-              onClick={() => setMarketOpen(false)}
-            >
-              Marketplace
-            </NavLink>
-            <button
-              type="button"
-              className="mm-nav__chevron"
-              aria-label="Marketplace menu"
-              aria-expanded={marketOpen}
-              onClick={() => setMarketOpen((open) => !open)}
-            >
-              <ChevronDown size={16} />
-            </button>
-
-            {marketOpen && (
-              <div className="mm-dropdown">
-                <Link to="/marketplace/products">Browse products</Link>
-                <Link to="/marketplace/vendors">Student vendors</Link>
-                <Link to="/marketplace/events">Campus events</Link>
-              </div>
-            )}
-          </div>
-
-          <NavLink to="/services" className="mm-nav__link">
-            Services
-          </NavLink>
-          <NavLink to="/marketplace/events" className="mm-nav__link">
-            Events
-          </NavLink>
-          <NavLink to="/marketplace/vendors" className="mm-nav__link">
-            Vendors
-          </NavLink>
+          <NavLink to="/" end className="mm-nav__link">Home</NavLink>
+          <NavLink to="/marketplace/products" className="mm-nav__link">Shop</NavLink>
+          <NavLink to="/marketplace/products?promo=1" className="mm-nav__link">Deals</NavLink>
+          <NavLink to="/services" className="mm-nav__link">Services</NavLink>
+          <NavLink to="/marketplace/events" className="mm-nav__link">Campus events</NavLink>
+          <NavLink to="/marketplace/vendors" className="mm-nav__link">Student sellers</NavLink>
+          {!isVendor && <Link to="/vendor/signup" className="mm-nav__sell">Sell on MAK MART <span>↗</span></Link>}
         </div>
       </nav>
 
