@@ -18,6 +18,7 @@ import useUnreadMessages from "../../hooks/useUnreadMessages";
 import NotificationBell from "../common/NotificationBell";
 import SellProductsCard from "../provider/SellProductsCard";
 import OfferServiceCard from "../vendor/OfferServiceCard";
+import UniversityEmailCard from "../vendor/UniversityEmailCard";
 
 // Pages that only make sense once the account owns that kind of record.
 // Everything else (dashboard, messages) is open to every signed-in account.
@@ -180,6 +181,10 @@ function SellerDashboardLayout() {
         <div className="dashboard-topbar">
           <NotificationBell />
         </div>
+
+        <section className="dashboard-page dashboard-page--notice">
+          <UniversityEmailCard />
+        </section>
 
         {content}
       </main>
