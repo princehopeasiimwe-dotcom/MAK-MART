@@ -118,8 +118,8 @@ function VendorSignUp({ accountType = "vendor" }) {
     navigate("/login", {
       state: {
         message: needsConfirmation
-          ? "Account created. Please confirm your email, then log in. Your account will go live once an admin approves it."
-          : "Account created. Your account is awaiting admin approval.",
+          ? "Account created. Please confirm your email, then log in and verify your Makerere webmail. Your account will go live once an admin approves it."
+          : "Account created. Log in and verify your Makerere webmail. Your account is then awaiting admin approval.",
       },
     });
   };
@@ -164,7 +164,8 @@ function VendorSignUp({ accountType = "vendor" }) {
           <p>
             You're already signed in{profile?.full_name ? ` as ${profile.full_name}` : ""}. Add your
             business details and we'll turn this same account into a {isProvider ? "service" : "vendor"}{" "}
-            account. No new password needed. An admin approves it before it goes live.
+            account. No new password needed. Next you will verify your Makerere webmail with a 6-digit code,
+            then an admin approves it before it goes live.
           </p>
 
           {error && <div className="form-error">{error}</div>}
@@ -207,6 +208,11 @@ function VendorSignUp({ accountType = "vendor" }) {
           {isProvider
             ? "Reach students and staff across the Makerere University community."
             : "Start selling to the Makerere University community."}
+        </p>
+
+        <p className="field-hint">
+          You will verify your Makerere webmail (for example name@students.mak.ac.ug) with a 6-digit code
+          after you log in. Your login email can be any email you like.
         </p>
 
         {error && <div className="form-error">{error}</div>}
