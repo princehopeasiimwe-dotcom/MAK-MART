@@ -3,6 +3,7 @@ import { Check, X } from "lucide-react";
 
 import ServiceService from "../../services/services";
 import { formatDate } from "../../utils/formatters";
+import { getVerificationsFor } from "../../lib/universityEmail";
 
 const FILTERS = ["pending", "active", "all"];
 
@@ -12,6 +13,7 @@ function AdminServices() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [webmail, setWebmail] = useState({}); // null = verification not installed yet
 
   const load = async (status) => {
     try {
@@ -21,6 +23,7 @@ function AdminServices() {
         status === "all" ? null : status
       );
       setProviders(data);
+      setWebmail(await getVerificationsFor(data.map((row) => row.owner_id)));
     } catch (err) {
       setError(err.message || "Failed to load service providers.");
     } finally {
@@ -92,6 +95,7 @@ function AdminServices() {
               <th>Provider</th>
               <th>Location</th>
               <th>Phone</th>
+              <th>University email</th>
               <th>Status</th>
               <th>Joined</th>
               <th>Actions</th>
@@ -103,6 +107,18 @@ function AdminServices() {
                 <td>{provider.business_name}</td>
                 <td>{provider.location || "—"}</td>
                 <td>{provider.phone || "—"}</td>
+                <td>
+                  {webmail === null ? (
+                    "—"
+                  ) : webmail[provider.owner_id] ? (
+                    <span className="admin-webmail">
+                      <span>✓ {webmail[provider.owner_id].university_email}</span>
+                      {webmail[provider.owner_id].reg_number && <small>Reg: {webmail[provider.owner_id].reg_number}</small>}
+                    </span>
+                  ) : (
+                    <span className="admin-webmail admin-webmail--missing">Not verified</span>
+                  )}
+                </td>
                 <td>
                   <span
                     className={`status-badge status-badge--${
@@ -118,10 +134,10 @@ function AdminServices() {
                     <button
                       type="button"
                       disabled={
-                        busyId === provider.id || provider.is_active
+                        busyId === provider.id || provider.is_active || (webmail !== null && !webmail[provider.owner_id])
                       }
                       onClick={() => handleAction(provider.id, "approve")}
-                      title="Approve"
+                      title={webmail === null || webmail[provider.owner_id] ? "Approve" : "Cannot approve: university email not verified"}
                     >
                       <Check size={16} />
                     </button>
