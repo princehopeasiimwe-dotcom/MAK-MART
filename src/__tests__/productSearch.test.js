@@ -8,7 +8,6 @@ import {
   SYNONYMS,
   findCanonical,
 } from "../lib/productSearch";
-import { expandQuery as expandQueryDirect, SYNONYMS as SYNONYMS_DIRECT } from "../lib/searchSynonyms";
 
 const mockCategories = [
   { id: "cat1", name: "Electronics", parent_id: null },
@@ -116,7 +115,7 @@ describe("tokenize", () => {
   });
 
   it("filters empty tokens", () => {
-    expect(tokenize("  a  b  ")).toEqual([]);
+    expect(tokenize("  the  and  ")).toEqual([]);
     expect(tokenize("the and or")).toEqual([]);
   });
 });

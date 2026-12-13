@@ -1,11 +1,9 @@
 import {
-  createContext,
-  useContext,
   useEffect,
   useState,
 } from "react";
 
-const CartContext = createContext(null);
+import { CartContext } from "./cartContextValue";
 
 const STORAGE_KEY = "ku-market-cart";
 
@@ -120,17 +118,3 @@ export function CartProvider({ children }) {
     </CartContext.Provider>
   );
 }
-
-export function useCart() {
-  const context = useContext(CartContext);
-
-  if (!context) {
-    throw new Error(
-      "useCart must be used inside CartProvider"
-    );
-  }
-
-  return context;
-}
-
-export default CartContext;

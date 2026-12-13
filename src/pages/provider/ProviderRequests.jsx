@@ -21,28 +21,34 @@ function ProviderRequests() {
   const providerId = serviceProvider?.id;
 
   const [requests, setRequests] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedProviderId, setLoadedProviderId] = useState(null);
+  const loading = Boolean(providerId) && loadedProviderId !== providerId;
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     if (!providerId) {
-      setLoading(false);
       return;
     }
-    const { data, error: loadError } = await supabase
-      .from("service_requests")
-      .select("id, service_name, quoted_price, notes, location, status, created_at, delivery_confirmed_at, profiles:buyer_id ( full_name, phone )")
-      .eq("provider_id", providerId)
-      .order("created_at", { ascending: false })
-      .limit(100);
-    if (loadError) setError(loadError.message);
-    else setRequests(data || []);
-    setLoading(false);
+    try {
+      const { data, error: loadError } = await supabase
+        .from("service_requests")
+        .select("id, service_name, quoted_price, notes, location, status, created_at, delivery_confirmed_at, profiles:buyer_id ( full_name, phone )")
+        .eq("provider_id", providerId)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (loadError) throw loadError;
+      setRequests(data || []);
+      setError("");
+    } catch (err) {
+      setError(err.message || "Could not load service requests.");
+    } finally {
+      setLoadedProviderId(providerId);
+    }
   }, [providerId]);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   const setStatus = async (request, status) => {

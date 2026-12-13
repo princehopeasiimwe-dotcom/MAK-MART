@@ -17,6 +17,7 @@ function AdminSponsors() {
 
   const load = useCallback(async () => {
     try {
+      setLoading(true);
       setError(null);
       setSponsors(await SponsorService.getAll());
     } catch (err) {
@@ -31,7 +32,7 @@ function AdminSponsors() {
   }, []);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   const setField = (name, value) =>

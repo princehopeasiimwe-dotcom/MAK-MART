@@ -19,7 +19,6 @@ function Account() {
     useAuth();
 
   const [orders, setOrders] = useState([]);
-  const [ordersLoading, setOrdersLoading] = useState(false);
   const [reviewing, setReviewing] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [orderError, setOrderError] = useState("");
@@ -29,12 +28,14 @@ function Account() {
   const [busyRequestId, setBusyRequestId] = useState(null);
 
   const userId = user?.id;
+  const [ordersLoadedKey, setOrdersLoadedKey] = useState(null);
+  const ordersRequestKey = `${userId || ""}:${reloadKey}`;
+  const ordersLoading = Boolean(userId) && ordersLoadedKey !== ordersRequestKey;
 
   useEffect(() => {
     if (!userId) return;
 
     let active = true;
-    setOrdersLoading(true);
 
     const columns =
       "id, total_amount, status, created_at, delivery_confirmed_at, vendors ( business_name ), order_items ( product_id, product_name, quantity ), order_reviews ( status, vendor_rating )";
@@ -61,13 +62,13 @@ function Account() {
         if (active) setOrders(fallback.data || []);
       })
       .finally(() => {
-        if (active) setOrdersLoading(false);
+        if (active) setOrdersLoadedKey(ordersRequestKey);
       });
 
     return () => {
       active = false;
     };
-  }, [userId, reloadKey]);
+  }, [userId, reloadKey, ordersRequestKey]);
 
   // Service requests (a missing table just means the update hasn't been run yet).
   useEffect(() => {

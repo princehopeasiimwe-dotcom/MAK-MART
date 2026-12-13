@@ -24,14 +24,12 @@ function ProviderProfile() {
   usePageSeo({ title: provider?.business_name || "Service provider", description: provider?.description, image: provider?.profile_image_url });
 
   const [services, setServices] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedProviderId, setLoadedProviderId] = useState(null);
+  const loading = loadedProviderId !== providerId;
   const [error, setError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-
-    setLoading(true);
-    setError(null);
 
     Promise.all([
       ServiceService.getProviderById(providerId),
@@ -41,6 +39,7 @@ function ProviderProfile() {
         if (!cancelled) {
           setProvider(providerData);
           setServices(serviceList);
+          setError(null);
         }
       })
       .catch((err) => {
@@ -49,7 +48,7 @@ function ProviderProfile() {
         }
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setLoadedProviderId(providerId);
       });
 
     return () => {

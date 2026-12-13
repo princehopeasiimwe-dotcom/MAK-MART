@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BadgeCheck, Heart, MapPin, ShoppingBag, Store } from "lucide-react";
 import { formatCurrency } from "../../utils/currency";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../hooks/useCart";
 import useWishlist from "../../hooks/useWishlist";
 import useRatings from "../../hooks/useRatings";
 import { StarRating } from "../common/Stars";

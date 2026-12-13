@@ -4,11 +4,11 @@
    - "notificationclick": the user tapped it -> open / focus the app on the right page */
 
 self.addEventListener("push", (event) => {
-  let data = {};
+  let data;
 
   try {
     data = event.data ? event.data.json() : {};
-  } catch (err) {
+  } catch {
     data = { body: event.data ? event.data.text() : "" };
   }
 
@@ -53,7 +53,7 @@ self.addEventListener("notificationclick", (event) => {
     if (url.origin === origin) {
       target = url.href;
     }
-  } catch (err) {
+  } catch {
     /* keep the home page */
   }
 
@@ -72,7 +72,7 @@ self.addEventListener("notificationclick", (event) => {
               await client.navigate(target);
             }
             return;
-          } catch (err) {
+          } catch {
             /* fall through and open a new window */
           }
         }

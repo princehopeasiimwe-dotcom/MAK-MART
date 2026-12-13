@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import useAuth from "../../hooks/useAuth";
 import { Minus, Plus, MessageCircle } from "lucide-react";
 
@@ -10,8 +10,8 @@ import { openWhatsApp, createProductOrderMessage } from "../../lib/whatsapp";
 import OrderService from "../../services/order";
 
 function OrderModal({ product, isOpen, onClose }) {
-  const [customerName, setCustomerName] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerName, setCustomerName] = useState(null);
+  const [customerPhone, setCustomerPhone] = useState(null);
   const [customerLocation, setCustomerLocation] = useState("");
   const [notes, setNotes] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -19,12 +19,8 @@ function OrderModal({ product, isOpen, onClose }) {
   const [error, setError] = useState("");
   const { profile } = useAuth();
 
-  // Save signed-in shoppers from retyping their details.
-  useEffect(() => {
-    if (!isOpen) return;
-    setCustomerName((current) => current || profile?.full_name || "");
-    setCustomerPhone((current) => current || profile?.phone || "");
-  }, [isOpen, profile?.full_name, profile?.phone]);
+  const customerNameValue = customerName ?? profile?.full_name ?? "";
+  const customerPhoneValue = customerPhone ?? profile?.phone ?? "";
 
   if (!product) return null;
 
@@ -33,8 +29,8 @@ function OrderModal({ product, isOpen, onClose }) {
   const total = price * quantity;
 
   const handleClose = () => {
-    setCustomerName("");
-    setCustomerPhone("");
+    setCustomerName(null);
+    setCustomerPhone(null);
     setCustomerLocation("");
     setNotes("");
     setQuantity(1);
@@ -46,12 +42,12 @@ function OrderModal({ product, isOpen, onClose }) {
     event.preventDefault();
     setError("");
 
-    if (!customerName.trim()) {
+    if (!customerNameValue.trim()) {
       setError("Please enter your name.");
       return;
     }
 
-    if (!customerPhone.trim()) {
+    if (!customerPhoneValue.trim()) {
       setError("Please enter your phone number.");
       return;
     }
@@ -80,8 +76,8 @@ function OrderModal({ product, isOpen, onClose }) {
       openWhatsApp(
         vendorPhone,
         createProductOrderMessage(product, {
-          customerName: customerName.trim(),
-          customerPhone: customerPhone.trim(),
+          customerName: customerNameValue.trim(),
+          customerPhone: customerPhoneValue.trim(),
           customerLocation: customerLocation.trim(),
           quantity,
           notes: notes.trim(),
@@ -157,7 +153,7 @@ function OrderModal({ product, isOpen, onClose }) {
           <label htmlFor="customer-name">Your name</label>
           <input
             id="customer-name"
-            value={customerName}
+            value={customerNameValue}
             onChange={(event) => setCustomerName(event.target.value)}
             placeholder="e.g. Sarah Nakato"
           />
@@ -167,7 +163,7 @@ function OrderModal({ product, isOpen, onClose }) {
           <label htmlFor="customer-phone">Your phone number</label>
           <input
             id="customer-phone"
-            value={customerPhone}
+            value={customerPhoneValue}
             onChange={(event) => setCustomerPhone(event.target.value)}
             placeholder="e.g. 0771234567"
           />

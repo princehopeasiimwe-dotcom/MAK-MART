@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Minus, Plus, Trash2, ShoppingBag, MessageCircle } from "lucide-react";
 
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../hooks/useCart";
 import EmptyState from "../../components/common/EmptyState";
 import CartCheckoutModal from "../../components/marketplace/CartCheckoutModal";
 import SignInToOrder from "../../components/marketplace/SignInToOrder";

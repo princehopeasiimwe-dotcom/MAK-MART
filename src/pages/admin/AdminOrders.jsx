@@ -25,6 +25,7 @@ function AdminOrders() {
       setError(null);
       const data = await OrderService.getOrders();
       setOrders(data);
+      setError(null);
     } catch (err) {
       setError(err.message || "Failed to load orders.");
     } finally {
@@ -33,7 +34,7 @@ function AdminOrders() {
   };
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, []);
 
   const handleStatusChange = async (id, status) => {

@@ -36,7 +36,7 @@ function useProducts(options = {}) {
 
   const fetchProducts = useCallback(() => refresh({ force: true }), [refresh]);
 
-  const getProduct = async (id) => {
+  const getProduct = useCallback(async (id) => {
     try {
       setBusy(true);
       setError(null);
@@ -48,7 +48,7 @@ function useProducts(options = {}) {
     } finally {
       setBusy(false);
     }
-  };
+  }, []);
 
   const createProduct = async (productData, imageUrl) => {
     try {

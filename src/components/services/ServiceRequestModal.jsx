@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Modal from "../common/modal";
 import ErrorMessage from "../common/ErrorMessage";
 import useAuth from "../../hooks/useAuth";
@@ -10,19 +10,16 @@ import { openWhatsApp } from "../../lib/whatsapp";
 // tracked, confirmed and rated), then open WhatsApp to chat with the provider.
 function ServiceRequestModal({ service, provider, packages = [], initialPackageId = "", isOpen, onClose }) {
   const { profile } = useAuth();
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [name, setName] = useState(null);
+  const [phone, setPhone] = useState(null);
   const [location, setLocation] = useState("");
   const [notes, setNotes] = useState("");
   const [packageId, setPackageId] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!isOpen) return;
-    setName((c) => c || profile?.full_name || "");
-    setPhone((c) => c || profile?.phone || "");
-  }, [isOpen, profile?.full_name, profile?.phone]);
+  const nameValue = name ?? profile?.full_name ?? "";
+  const phoneValue = phone ?? profile?.phone ?? "";
 
   if (!service) return null;
 
@@ -42,8 +39,8 @@ function ServiceRequestModal({ service, provider, packages = [], initialPackageI
     event.preventDefault();
     setError("");
 
-    if (!name.trim()) return setError("Please enter your name.");
-    if (!phone.trim()) return setError("Please enter your phone number.");
+    if (!nameValue.trim()) return setError("Please enter your name.");
+    if (!phoneValue.trim()) return setError("Please enter your phone number.");
     if (packages.length > 0 && !chosen) return setError("Please choose one of the packages.");
     if (!provider?.phone) return setError("This provider has no contact number on file yet.");
 
@@ -62,8 +59,8 @@ function ServiceRequestModal({ service, provider, packages = [], initialPackageI
 
 Service: ${service.name}${chosen ? `\nPackage: ${chosen.name}${chosen.unit ? ` (${chosen.unit})` : ""}` : ""}${shownPrice != null ? `\nPrice: ${formatCurrency(shownPrice)}` : ""}
 
-Name: ${name.trim()}
-Phone: ${phone.trim()}${location.trim() ? `\nWhere: ${location.trim()}` : ""}${notes.trim() ? `\nDetails: ${notes.trim()}` : ""}`
+Name: ${nameValue.trim()}
+Phone: ${phoneValue.trim()}${location.trim() ? `\nWhere: ${location.trim()}` : ""}${notes.trim() ? `\nDetails: ${notes.trim()}` : ""}`
       );
 
       handleClose();
@@ -103,11 +100,11 @@ Phone: ${phone.trim()}${location.trim() ? `\nWhere: ${location.trim()}` : ""}${n
         )}
         <div className="form-group">
           <label htmlFor="sr-name">Your name</label>
-          <input id="sr-name" value={name} onChange={(e) => setName(e.target.value)} required />
+          <input id="sr-name" value={nameValue} onChange={(e) => setName(e.target.value)} required />
         </div>
         <div className="form-group">
           <label htmlFor="sr-phone">Your phone number</label>
-          <input id="sr-phone" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+          <input id="sr-phone" value={phoneValue} onChange={(e) => setPhone(e.target.value)} required />
         </div>
         <div className="form-group">
           <label htmlFor="sr-location">Where / when <small>(optional)</small></label>

@@ -1,14 +1,11 @@
 import {
-  createContext,
-  useContext,
   useEffect,
   useState,
 } from "react";
 
 import { supabase } from "../lib/supabase";
 import { disablePush } from "../lib/push";
-
-const AuthContext = createContext(null);
+import { AuthContext } from "./authContextValue";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -163,17 +160,3 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
-
-export function useAuthContext() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error(
-      "useAuthContext must be used inside AuthProvider"
-    );
-  }
-
-  return context;
-}
-
-export default AuthContext;

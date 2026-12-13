@@ -31,7 +31,7 @@ function EventDetails() {
 
   useEffect(() => {
     getEvent(eventId).then((result) => { if (result) setEvent(result); });
-  }, [eventId]);
+  }, [eventId, getEvent]);
 
   if (loading && !event) {
     return <Loader message="Loading event..." />;

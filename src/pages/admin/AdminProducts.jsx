@@ -20,6 +20,7 @@ function AdminProducts() {
         includeUnavailable: true,
       });
       setProducts(data);
+      setError(null);
     } catch (err) {
       setError(err.message || "Failed to load products.");
     } finally {
@@ -28,7 +29,7 @@ function AdminProducts() {
   };
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, []);
 
   const toggleStatus = async (product) => {

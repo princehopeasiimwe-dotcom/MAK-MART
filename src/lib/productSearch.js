@@ -4,6 +4,10 @@
 // (perfumes = perfume), half-typed words (perf = perfume) and small typos
 // (perfum, parfume). Products that contain every word rank first.
 
+import { expandQuery, findCanonical, SYNONYMS } from "./searchSynonyms";
+
+export { expandQuery, findCanonical, SYNONYMS };
+
 const STOP_WORDS = new Set([
   "a", "an", "the", "and", "or", "of", "for", "in", "on", "at", "to", "with",
   "my", "me", "is", "are", "i", "it", "this", "that", "you", "your", "need",
@@ -26,20 +30,30 @@ export function normalize(text = "") {
 }
 
 export function stem(word) {
-  if (word.length <= 3 || /^\d/.test(word)) return word;
-  if (word.endsWith("ies") && word.length > 4) return `${word.slice(0, -3)}y`;
-  if (/(ss|sh|ch|x|z)es$/.test(word)) return word.slice(0, -2);
-  if (word.endsWith("s") && !word.endsWith("ss") && !word.endsWith("us")) {
-    return word.slice(0, -1);
+  const normalized = normalize(word);
+  if (normalized.length <= 3 || /^\d/.test(normalized)) return normalized;
+  if (normalized.endsWith("ies") && normalized.length > 4) {
+    return `${normalized.slice(0, -3)}y`;
   }
-  return word;
+  if (/(ss|sh|ch|x|z)es$/.test(normalized)) {
+    return normalized.slice(0, -2);
+  }
+  if (
+    normalized.endsWith("s") &&
+    !normalized.endsWith("ss") &&
+    !normalized.endsWith("us")
+  ) {
+    return normalized.slice(0, -1);
+  }
+  return normalized;
 }
 
 export function tokenize(text) {
   return normalize(text)
     .split(" ")
     .filter(Boolean)
-    .map(stem);
+    .map(stem)
+    .filter((word) => !STOP_WORDS.has(word));
 }
 
 // Edit distance, giving up early once it is larger than `max`
@@ -83,8 +97,7 @@ function matchQuality(token, words) {
       best = Math.max(best, QUALITY.inside);
     } else if (!numeric && best < QUALITY.typo) {
       const allowed = token.length >= 8 ? 2 : token.length >= 4 ? 1 : 0;
-      // short words must at least start the same, to avoid silly matches
-      const sameStart = token.length >= 6 || token[0] === word[0];
+      const sameStart = token[0] === word[0];
       if (allowed && sameStart && within(token, word, allowed)) {
         best = QUALITY.typo;
       }
@@ -125,12 +138,14 @@ function scoreProduct(index, tokens) {
   let total = 0;
   let matched = 0;
 
-  for (const token of tokens) {
+  for (const group of tokens) {
     let best = 0;
 
-    for (const field of Object.keys(WEIGHT)) {
-      const quality = matchQuality(token, index[field]);
-      best = Math.max(best, quality * WEIGHT[field]);
+    for (const token of group) {
+      for (const field of Object.keys(WEIGHT)) {
+        const quality = matchQuality(token, index[field]);
+        best = Math.max(best, quality * WEIGHT[field]);
+      }
     }
 
     if (best > 0) {
@@ -142,15 +157,23 @@ function scoreProduct(index, tokens) {
   return { total, matched };
 }
 
+function synonymsFor(token) {
+  const canonical = Object.keys(SYNONYMS).find((key) => stem(key) === token);
+  return SYNONYMS[canonical] || [];
+}
+
 // Returns { results, partial, words }
 //   results : matching products, best first
 //   partial : true when no product had every word, so these are "close" matches
 export function searchProducts(products = [], query = "", categories = []) {
-  const words = [
-    ...new Set(tokenize(query).filter((word) => !STOP_WORDS.has(word))),
-  ];
+  const queryTokens = [...new Set(tokenize(query))];
+  const groups = queryTokens.map((token) => [
+    token,
+    ...synonymsFor(token).flatMap(tokenize),
+  ]);
+  const words = [...new Set(groups.flat())];
 
-  if (!words.length) {
+  if (!groups.length) {
     return { results: products, partial: false, words: [] };
   }
 
@@ -158,17 +181,17 @@ export function searchProducts(products = [], query = "", categories = []) {
     .map((product, position) => ({
       product,
       position,
-      ...scoreProduct(indexProduct(product, categories), words),
+      ...scoreProduct(indexProduct(product, categories), groups),
     }))
     .filter((entry) => entry.matched > 0);
 
   const byScore = (a, b) => b.total - a.total || a.position - b.position;
 
   const complete = scored
-    .filter((entry) => entry.matched === words.length)
+    .filter((entry) => entry.matched === groups.length)
     .sort(byScore);
 
-  if (complete.length || words.length === 1) {
+  if (complete.length || groups.length === 1) {
     return {
       results: complete.map((entry) => entry.product),
       partial: false,

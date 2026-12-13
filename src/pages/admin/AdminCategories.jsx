@@ -21,6 +21,7 @@ function AdminCategories() {
       setError(null);
       const data = await ProductService.getAllCategories();
       setCategories(data);
+      setError(null);
     } catch (err) {
       setError(err.message || "Failed to load categories.");
     } finally {
@@ -29,7 +30,7 @@ function AdminCategories() {
   };
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, []);
 
   const handleAdd = (parentId = "") => {

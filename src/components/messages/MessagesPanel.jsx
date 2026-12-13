@@ -118,7 +118,7 @@ function MessagesPanel() {
   useEffect(() => {
     if (!activeId || !userId) return undefined;
 
-    loadThread(activeId);
+    void Promise.resolve().then(() => loadThread(activeId));
     const timer = setInterval(() => loadThread(activeId), 20_000);
     const channel = supabase
       .channel(`chat:${activeId}`)

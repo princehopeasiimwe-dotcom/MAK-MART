@@ -17,34 +17,34 @@ function ProviderServices() {
 
   const [services, setServices] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const providerId = serviceProvider?.id;
+  const [loadedProviderId, setLoadedProviderId] = useState(null);
+  const loading = Boolean(providerId) && loadedProviderId !== providerId;
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [selected, setSelected] = useState(null);
   const [selectedPackages, setSelectedPackages] = useState([]);
 
   const load = useCallback(async () => {
-    if (!serviceProvider?.id) {
-      setLoading(false);
-      return;
-    }
+    if (!providerId) return;
 
     try {
       const [list, cats] = await Promise.all([
-        ServiceService.getServicesByProvider(serviceProvider.id),
+        ServiceService.getServicesByProvider(providerId),
         ServiceService.getServiceCategories(),
       ]);
       setServices(list);
       setCategories(cats);
+      setError("");
     } catch (err) {
       setError(err.message || "Could not load your services.");
     } finally {
-      setLoading(false);
+      setLoadedProviderId(providerId);
     }
-  }, [serviceProvider]);
+  }, [providerId]);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   const openEditor = async (service) => {

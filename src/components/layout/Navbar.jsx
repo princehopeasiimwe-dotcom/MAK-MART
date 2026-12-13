@@ -11,7 +11,7 @@ import {
 import Brand from "./Brand";
 import NotificationBell from "../common/NotificationBell";
 import useAuth from "../../hooks/useAuth";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../hooks/useCart";
 
 function Navbar() {
   const navigate = useNavigate();
@@ -19,21 +19,42 @@ function Navbar() {
   const { cartCount } = useCart();
   const { user, isVendor, isServiceProvider, dashboardPath, signOut } = useAuth();
 
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [marketOpen, setMarketOpen] = useState(false);
+  const [menuState, setMenuState] = useState({
+    pathname: location.pathname,
+    menuOpen: false,
+    marketOpen: false,
+  });
+  const currentMenuState = menuState.pathname === location.pathname;
+  const menuOpen = currentMenuState && menuState.menuOpen;
+  const marketOpen = currentMenuState && menuState.marketOpen;
+  const setMenuOpen = (value) => {
+    setMenuState((current) => ({
+      pathname: location.pathname,
+      menuOpen:
+        typeof value === "function"
+          ? value(current.pathname === location.pathname && current.menuOpen)
+          : value,
+      marketOpen:
+        current.pathname === location.pathname && current.marketOpen,
+    }));
+  };
+  const setMarketOpen = (value) => {
+    setMenuState((current) => ({
+      pathname: location.pathname,
+      menuOpen: current.pathname === location.pathname && current.menuOpen,
+      marketOpen:
+        typeof value === "function"
+          ? value(current.pathname === location.pathname && current.marketOpen)
+          : value,
+    }));
+  };
   const marketRef = useRef(null);
-
-  // Close menus whenever the page changes.
-  useEffect(() => {
-    setMenuOpen(false);
-    setMarketOpen(false);
-  }, [location.pathname]);
 
   // Close the Marketplace dropdown when clicking elsewhere.
   useEffect(() => {
     const onClick = (event) => {
       if (marketRef.current && !marketRef.current.contains(event.target)) {
-        setMarketOpen(false);
+        setMenuState((current) => ({ ...current, marketOpen: false }));
       }
     };
     document.addEventListener("mousedown", onClick);

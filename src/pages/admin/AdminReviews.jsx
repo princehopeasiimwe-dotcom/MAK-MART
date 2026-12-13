@@ -38,6 +38,7 @@ function AdminReviews() {
             }))
           : await RatingService.getReviews(filter);
       setReviews(rows);
+      setError("");
     } catch (err) {
       setError(err.message || "Could not load reviews.");
     } finally {
@@ -46,7 +47,7 @@ function AdminReviews() {
   }, [filter, kind]);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   const decide = async (review, status) => {

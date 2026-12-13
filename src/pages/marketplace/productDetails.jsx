@@ -12,7 +12,7 @@ import {
 
 import useProducts from "../../hooks/useProducts";
 import { peek } from "../../lib/queryCache";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../hooks/useCart";
 import Loader from "../../components/common/loader";
 import ErrorMessage from "../../components/common/ErrorMessage";
 import OrderModal from "../../components/marketplace/OrderModal";
@@ -65,7 +65,7 @@ function ProductDetails() {
       if (result) setProduct(result);
       if (result?.id) trackProductView(result.id);
     });
-  }, [productId]);
+  }, [productId, getProduct]);
 
   if (loading && !product) {
     return <Loader message="Loading product..." />;

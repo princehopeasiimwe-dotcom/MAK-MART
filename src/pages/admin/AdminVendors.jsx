@@ -24,6 +24,7 @@ function AdminVendors() {
       );
       setVendors(data);
       setWebmail(await getVerificationsFor(data.map((row) => row.owner_id)));
+      setError(null);
     } catch (err) {
       setError(err.message || "Failed to load vendors.");
     } finally {
@@ -32,7 +33,7 @@ function AdminVendors() {
   };
 
   useEffect(() => {
-    load(filter);
+    void Promise.resolve().then(() => load(filter));
   }, [filter]);
 
   const handleAction = async (id, action) => {

@@ -4,20 +4,22 @@ import ProviderService from "../services/services";
 function useProvider(providerId = null) {
   const [provider, setProvider] = useState(null);
   const [providers, setProviders] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [providerLoading, setProviderLoading] = useState(false);
+  const [providersLoading, setProvidersLoading] = useState(false);
+  const [loadedProviderId, setLoadedProviderId] = useState(null);
   const [error, setError] = useState(null);
 
   const fetchProvider = useCallback(async (id = providerId) => {
     if (!id) return null;
 
     try {
-      setLoading(true);
+      setProviderLoading(true);
       setError(null);
-
       const data =
         await ProviderService.getProviderById(id);
 
       setProvider(data);
+      setError(null);
 
       return data;
     } catch (err) {
@@ -27,13 +29,14 @@ function useProvider(providerId = null) {
 
       return null;
     } finally {
-      setLoading(false);
+      setLoadedProviderId(id);
+      setProviderLoading(false);
     }
   }, [providerId]);
 
   const fetchProviders = useCallback(async () => {
     try {
-      setLoading(true);
+      setProvidersLoading(true);
       setError(null);
 
       const data =
@@ -49,20 +52,23 @@ function useProvider(providerId = null) {
 
       return [];
     } finally {
-      setLoading(false);
+      setProvidersLoading(false);
     }
   }, []);
 
   useEffect(() => {
     if (providerId) {
-      fetchProvider(providerId);
+      void Promise.resolve().then(() => fetchProvider(providerId));
     }
   }, [providerId, fetchProvider]);
 
   return {
     provider,
     providers,
-    loading,
+    loading:
+      providerLoading ||
+      providersLoading ||
+      Boolean(providerId && loadedProviderId !== providerId),
     error,
     fetchProvider,
     fetchProviders,

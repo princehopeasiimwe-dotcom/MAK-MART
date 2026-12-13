@@ -99,7 +99,10 @@ function AdminFixListings() {
         supabase.from("categories").select("id, name, parent_id").order("name"),
         supabase.from("service_categories").select("id, name").order("name"),
       ]);
+      if (pc.error) throw pc.error;
+      if (sc.error) throw sc.error;
       setRows(list);
+      setError(null);
       // full paths, e.g. "Technology › Phones › iPhones"
       setProductCats(
         flattenTree(pc.data || []).map((c) => ({ id: c.id, name: c.path }))
@@ -113,7 +116,7 @@ function AdminFixListings() {
   }, [tab]);
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   const visible = useMemo(() => {

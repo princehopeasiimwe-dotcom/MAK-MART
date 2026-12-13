@@ -19,6 +19,7 @@ function AdminEvents() {
       setError(null);
       const data = await EventService.getEvents();
       setEvents(data);
+      setError(null);
     } catch (err) {
       setError(err.message || "Failed to load events.");
     } finally {
@@ -27,7 +28,7 @@ function AdminEvents() {
   };
 
   useEffect(() => {
-    load();
+    void Promise.resolve().then(load);
   }, []);
 
   const visibleEvents =

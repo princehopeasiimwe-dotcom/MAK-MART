@@ -66,27 +66,33 @@ function MonthlyAudit() {
   const [audit, setAudit] = useState(null);
   const [svc, setSvc] = useState(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [errorMonth, setErrorMonth] = useState(null);
+  const [loadedMonth, setLoadedMonth] = useState(null);
+  const loading = loadedMonth !== month;
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError("");
 
     async function load() {
       // Close off finished days (stores the daily reports), then read the month.
-      await supabase.rpc("generate_missing_reports").then(() => {}, () => {});
+      const { error: reportError } = await supabase.rpc("generate_missing_reports");
+      if (reportError) throw reportError;
       const { data, error: rpcError } = await supabase.rpc("admin_monthly_audit", {
         p_month: `${month}-01`,
       });
       if (rpcError) throw rpcError;
       // Services audit is optional: it only exists once migration 020 has been run.
-      const { data: svcData } = await supabase.rpc("admin_monthly_service_audit", {
+      const { data: svcData, error: svcError } = await supabase.rpc("admin_monthly_service_audit", {
         p_month: `${month}-01`,
       });
+      if (svcError && !/function|does not exist|schema cache/i.test(svcError.message || "")) {
+        throw svcError;
+      }
       if (active) {
         setAudit(data);
         setSvc(svcData || null);
+        setError("");
+        setErrorMonth(month);
       }
     }
 
@@ -98,10 +104,11 @@ function MonthlyAudit() {
               ? "The audit isn't switched on yet. Run the latest database updates (017 and 018) in Supabase."
               : err.message || "Could not load the audit."
           );
+          setErrorMonth(month);
         }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setLoadedMonth(month);
       });
 
     return () => {
@@ -135,7 +142,11 @@ function MonthlyAudit() {
             type="month"
             value={month}
             max={thisMonth()}
-            onChange={(event) => event.target.value && setMonth(event.target.value)}
+            onChange={(event) => {
+              if (!event.target.value) return;
+              setError("");
+              setMonth(event.target.value);
+            }}
             aria-label="Month"
           />
           <button type="button" className="secondary-button" onClick={download} disabled={!audit}>
@@ -144,7 +155,7 @@ function MonthlyAudit() {
         </div>
       </div>
 
-      {error && <div className="form-error">{error}</div>}
+      {error && errorMonth === month && <div className="form-error">{error}</div>}
       {loading && !audit && <p>Loading audit...</p>}
 
       {audit && (

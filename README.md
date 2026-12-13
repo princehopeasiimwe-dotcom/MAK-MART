@@ -83,6 +83,8 @@ cp .env.example .env.local   # then fill in the values
 npm run dev
 ```
 
+If Windows PowerShell blocks `npm.ps1` because of its execution policy, use `npm.cmd` instead (for example, `npm.cmd run dev`).
+
 ### Environment variables
 
 Browser (prefixed `VITE_`):

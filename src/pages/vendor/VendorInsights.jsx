@@ -31,24 +31,30 @@ function VendorInsights({ kind = "vendor" }) {
   const [rating, setRating] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [errorKey, setErrorKey] = useState(null);
+  const requestKey = `${vendorId || ""}:${days}:${isProvider}`;
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loading = Boolean(vendorId) && loadedKey !== requestKey;
 
   useEffect(() => {
     if (!vendorId) return undefined;
 
     let active = true;
-    setLoading(true);
-    setError("");
 
     async function load() {
       // Close off any finished days first (a no-op if already done).
-      await supabase.rpc("generate_missing_reports").then(() => {}, () => {});
+      const { error: reportError } = await supabase.rpc("generate_missing_reports");
+      if (reportError) throw reportError;
 
       const { data: insights, error: insightsError } = await supabase.rpc(isProvider ? "provider_insights" : "vendor_insights", {
         p_days: days,
       });
       if (insightsError) throw insightsError;
-      if (active) setData(insights);
+      if (active) {
+        setData(insights);
+        setError("");
+        setErrorKey(requestKey);
+      }
     }
 
     load()
@@ -59,16 +65,17 @@ function VendorInsights({ kind = "vendor" }) {
               ? "Insights aren't switched on yet. The site admin needs to run the latest database update."
               : err.message || "Could not load insights."
           );
+          setErrorKey(requestKey);
         }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setLoadedKey(requestKey);
       });
 
     return () => {
       active = false;
     };
-  }, [vendorId, days, isProvider]);
+  }, [vendorId, days, isProvider, requestKey]);
 
   useEffect(() => {
     if (!vendorId) return undefined;
@@ -78,7 +85,9 @@ function VendorInsights({ kind = "vendor" }) {
       .then((rows) => {
         if (active) setRating(rows.find((row) => (row.provider_id || row.vendor_id) === vendorId) || null);
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (active) setError(err.message || "Could not load ratings.");
+      });
 
     (isProvider
       ? supabase.from("service_reviews").select("id, rating, comment, created_at").eq("provider_id", vendorId)
@@ -86,8 +95,12 @@ function VendorInsights({ kind = "vendor" }) {
       .eq("status", "approved")
       .order("created_at", { ascending: false })
       .limit(10)
-      .then(({ data: rows }) => {
+      .then(({ data: rows, error: reviewError }) => {
+        if (reviewError) throw reviewError;
         if (active) setReviews((rows || []).map((r) => ({ ...r, vendor_rating: r.vendor_rating ?? r.rating })));
+      })
+      .catch((err) => {
+        if (active) setError(err.message || "Could not load reviews.");
       });
 
     return () => {
@@ -124,7 +137,7 @@ function VendorInsights({ kind = "vendor" }) {
         ))}
       </div>
 
-      {error && <div className="form-error">{error}</div>}
+      {error && errorKey === requestKey && <div className="form-error">{error}</div>}
       {loading && !data && <p>Loading insights...</p>}
 
       {data && (

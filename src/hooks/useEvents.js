@@ -27,7 +27,7 @@ function useEvents(options = {}) {
 
   const fetchEvents = useCallback(() => refresh({ force: true }), [refresh]);
 
-  const getEvent = async (id) => {
+  const getEvent = useCallback(async (id) => {
     try {
       setBusy(true);
       setError(null);
@@ -39,7 +39,7 @@ function useEvents(options = {}) {
     } finally {
       setBusy(false);
     }
-  };
+  }, []);
 
   const createEvent = async (eventData) => {
     const newEvent = await EventService.createEvent(eventData);

@@ -5,20 +5,22 @@ import { fetchCached, peek } from "../lib/queryCache";
 function useService(serviceId = null) {
   const [service, setService] = useState(null);
   const [services, setServices] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [serviceLoading, setServiceLoading] = useState(false);
+  const [servicesLoading, setServicesLoading] = useState(false);
+  const [loadedServiceId, setLoadedServiceId] = useState(null);
   const [error, setError] = useState(null);
 
   const fetchService = useCallback(async (id = serviceId) => {
     if (!id) return null;
 
     try {
-      setLoading(true);
+      setServiceLoading(true);
       setError(null);
-
       const data =
         await ServiceService.getServiceById(id);
 
       setService(data);
+      setError(null);
 
       return data;
     } catch (err) {
@@ -28,7 +30,8 @@ function useService(serviceId = null) {
 
       return null;
     } finally {
-      setLoading(false);
+      setLoadedServiceId(id);
+      setServiceLoading(false);
     }
   }, [serviceId]);
 
@@ -41,7 +44,7 @@ function useService(serviceId = null) {
 
       // show the last list straight away; only spin when there is nothing yet
       if (cached) setServices(cached);
-      else setLoading(true);
+      else setServicesLoading(true);
 
       const data = await fetchCached(key, () => ServiceService.getServices(filters), { force: true });
 
@@ -55,20 +58,23 @@ function useService(serviceId = null) {
 
       return [];
     } finally {
-      setLoading(false);
+      setServicesLoading(false);
     }
   }, []);
 
   useEffect(() => {
     if (serviceId) {
-      fetchService(serviceId);
+      void Promise.resolve().then(() => fetchService(serviceId));
     }
   }, [serviceId, fetchService]);
 
   return {
     service,
     services,
-    loading,
+    loading:
+      serviceLoading ||
+      servicesLoading ||
+      Boolean(serviceId && loadedServiceId !== serviceId),
     error,
     fetchService,
     fetchServices,
