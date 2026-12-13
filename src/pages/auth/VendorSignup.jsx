@@ -5,6 +5,7 @@ import AuthBack from "../../components/common/AuthBack";
 import { supabase } from "../../lib/supabase";
 import useAuth from "../../hooks/useAuth";
 import { rememberReturnTo } from "../../lib/returnTo";
+import { isUniversityEmail } from "../../lib/universityEmail";
 
 // Signup for sellers. accountType is "vendor" (sells products) or
 // "service_provider" (offers services). The vendor / provider
@@ -73,12 +74,18 @@ function VendorSignUp({ accountType = "vendor" }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    setLoading(true);
     setError("");
     setAlreadyRegistered(false);
 
+    if (!isUniversityEmail(form.email)) {
+      setError("Please sign up with your Makerere webmail, for example name@students.mak.ac.ug.");
+      return;
+    }
+
+    setLoading(true);
+
     const { data, error: authError } = await supabase.auth.signUp({
-      email: form.email,
+      email: form.email.trim().toLowerCase(),
       password: form.password,
       options: {
         emailRedirectTo: `${window.location.origin}/login`,
@@ -211,15 +218,15 @@ function VendorSignUp({ accountType = "vendor" }) {
         </p>
 
         <p className="field-hint">
-          You will verify your Makerere webmail (for example name@students.mak.ac.ug) with a 6-digit code
-          after you log in. Your login email can be any email you like.
+          Sellers sign up with their Makerere webmail (for example name@students.mak.ac.ug). After you
+          log in, we send a 6-digit code to that webmail to confirm it is yours.
         </p>
 
         {error && <div className="form-error">{error}</div>}
 
         {alreadyRegistered && (
           <div className="form-error" role="alert">
-            This email already has a MAK MART account, so you don't need to sign up again.{" "}
+            This webmail already has a MAK MART account, so you don't need to sign up again.{" "}
             <Link to="/login" onClick={goLogin}>Log in</Link>, then tap{" "}
             {isProvider ? "Offer a service" : "Become a vendor"} again to turn that same account
             into a {isProvider ? "service" : "vendor"} account.
@@ -262,13 +269,15 @@ function VendorSignUp({ accountType = "vendor" }) {
             </div>
 
             <div className="form-group">
-              <label htmlFor="su-email">Email</label>
+              <label htmlFor="su-email">University webmail</label>
               <input
                 id="su-email"
                 name="email"
                 type="email"
                 value={form.email}
                 onChange={handleChange}
+                placeholder="name@students.mak.ac.ug"
+                autoComplete="email"
                 required
               />
             </div>
