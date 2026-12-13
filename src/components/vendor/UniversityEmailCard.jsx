@@ -19,7 +19,8 @@ function UniversityEmailCard() {
 
   const [state, setState] = useState("loading"); // loading | needed | verified | unavailable
   const [step, setStep] = useState("email"); // email | code
-  const [email, setEmail] = useState("");
+  // A seller who signed up with their webmail only needs to type the code.
+  const [email, setEmail] = useState(() => (isUniversityEmail(user?.email) ? user.email : ""));
   const [regNumber, setRegNumber] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
