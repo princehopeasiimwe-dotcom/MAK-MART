@@ -1,5 +1,6 @@
 import { Outlet, NavLink, Link, useNavigate } from "react-router-dom";
 import {
+  Wallet,
   LayoutDashboard,
   Store,
   Package,
@@ -99,6 +100,11 @@ function AdminLayout() {
             Categories
           </NavLink>
           
+          <NavLink to="/admin/plans">
+            <Wallet size={19} />
+            Plans & payments
+          </NavLink>
+
           <NavLink to="/admin/settings">
             <Settings size={19} />
             Settings

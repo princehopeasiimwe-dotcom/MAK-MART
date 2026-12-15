@@ -2,8 +2,9 @@ import { Link } from "react-router-dom";
 import { Store, MapPin, ArrowUpRight } from "lucide-react";
 
 import { StarRating } from "../common/Stars";
+import ProBadge from "../common/ProBadge";
 
-function VendorCard({ vendor, stats }) {
+function VendorCard({ vendor, stats, isPro = false }) {
   if (!vendor) return null;
 
   const name = vendor.business_name || "MAK MART Vendor";
@@ -27,7 +28,10 @@ function VendorCard({ vendor, stats }) {
       </div>
 
       <div className="vendor-card__content">
-        <h3>{name}</h3>
+        <h3>
+          {name}
+          <ProBadge show={isPro} />
+        </h3>
 
         <p>{description}</p>
 

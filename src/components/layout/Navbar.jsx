@@ -174,6 +174,9 @@ function Navbar() {
           <NavLink to="/marketplace/events" className="mm-nav__link">
             Events
           </NavLink>
+          <NavLink to="/plans" className="mm-nav__link">
+            Plans
+          </NavLink>
           <NavLink to="/marketplace/vendors" className="mm-nav__link">
             Vendors
           </NavLink>

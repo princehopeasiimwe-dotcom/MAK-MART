@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import SubscriptionService from "../../services/subscriptionService";
 import useCachedQuery from "../../hooks/useCachedQuery";
 import useRatings from "../../hooks/useRatings";
 import { rankVendors } from "../../lib/ranking";
@@ -28,6 +29,19 @@ function Vendors() {
 
   const { vendorStats } = useRatings();
   const ranked = useMemo(() => rankVendors(vendors, vendorStats), [vendors, vendorStats]);
+
+  // Pro badges: one small request for the owners shown on this page
+  const [proOwners, setProOwners] = useState({});
+  const ownerKey = vendors.map((vendor) => vendor.owner_id).filter(Boolean).join(",");
+  useEffect(() => {
+    let alive = true;
+    SubscriptionService.getProBadges(ownerKey ? ownerKey.split(",") : []).then((badges) => {
+      if (alive) setProOwners(badges);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [ownerKey]);
 
   if (loading) {
     return (
@@ -62,6 +76,7 @@ function Vendors() {
               key={vendor.id}
               vendor={vendor}
               stats={vendorStats.get(vendor.id)}
+              isPro={Boolean(proOwners[vendor.owner_id])}
             />
           ))}
         </div>
