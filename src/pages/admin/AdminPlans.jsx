@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import SettingsService from "../../services/settingsService";
+import AiService from "../../services/aiService";
 import SubscriptionService from "../../services/subscriptionService";
 import { formatUGX } from "../../utils/currency";
 import { formatDateTime } from "../../utils/formatters";
@@ -11,6 +13,7 @@ const TABS = [
   { key: "rejected", label: "Not approved" },
   { key: "plans", label: "Plans and prices" },
   { key: "payee", label: "Payee details" },
+  { key: "ai", label: "AI assistant" },
 ];
 
 function Notice({ tone = "ok", children }) {
@@ -37,6 +40,7 @@ function AdminPlans() {
     try {
       if (tab === "plans") setPlans(await SubscriptionService.listAllPlans());
       else if (tab === "payee") setPayee(await SubscriptionService.getPayee());
+      else if (tab === "ai") { /* loaded by the AI settings panel itself */ }
       else setPayments(await SubscriptionService.listPayments(tab === "pending" || tab === "approved" || tab === "rejected" ? tab : undefined));
     } catch (err) {
       flash(err.message || "Could not load. Please refresh.", "error");
@@ -174,6 +178,13 @@ function AdminPlans() {
         </div>
       )}
 
+      {!loading && tab === "ai" && (
+        <AiSettings
+          onSaved={() => flash("AI assistant settings saved.")}
+          onError={(text) => flash(text, "error")}
+        />
+      )}
+
       {!loading && tab === "payee" && payee && (
         <PayeeEditor
           payee={payee}
@@ -228,6 +239,7 @@ function PlanEditor({ plan, onSaved, onError }) {
         <label>Upcoming events limit<input inputMode="numeric" value={form.events_limit} onChange={(e) => set("events_limit", e.target.value)} placeholder="default" /></label>
         <label>Insights days (blank = full history)<input inputMode="numeric" value={form.analytics_days} onChange={(e) => set("analytics_days", e.target.value)} /></label>
         <label>Featured store slots a month<input inputMode="numeric" value={form.featured_slots} onChange={(e) => set("featured_slots", e.target.value)} /></label>
+        <label>AI questions a day<input inputMode="numeric" value={form.ai_help_per_day} onChange={(e) => set("ai_help_per_day", e.target.value)} /></label>
         <label>Featured event slots a month<input inputMode="numeric" value={form.featured_event_slots} onChange={(e) => set("featured_event_slots", e.target.value)} /></label>
         <label className="wide">What people see (one line each)
           <textarea value={form.highlights} onChange={(e) => set("highlights", e.target.value)} />
@@ -309,6 +321,7 @@ function toForm(plan) {
     analytics_days: plan.analytics_days == null ? "" : String(plan.analytics_days),
     featured_slots: String(plan.featured_slots ?? 0),
     featured_event_slots: String(plan.featured_event_slots ?? 0),
+    ai_help_per_day: String(plan.ai_help_per_day ?? 5),
     store_site: plan.store_site,
     pro_badge: plan.pro_badge,
     highlights: (plan.highlights || []).join("\n"),
@@ -335,10 +348,93 @@ function fromForm(form) {
     analytics_days: toNumberOrNull(form.analytics_days),
     featured_slots: toNumberOrNull(form.featured_slots) ?? 0,
     featured_event_slots: toNumberOrNull(form.featured_event_slots) ?? 0,
+    ai_help_per_day: toNumberOrNull(form.ai_help_per_day) ?? 0,
     store_site: form.store_site,
     pro_badge: form.pro_badge,
     highlights: form.highlights.split("\n").map((line) => line.trim()).filter(Boolean),
   };
+}
+
+const AI_KEYS = ["ai_enabled", "ai_daily_budget", "ai_max_reply_tokens", "ai_help_text"];
+
+function AiSettings({ onSaved, onError }) {
+  const [form, setForm] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const values = await Promise.all(AI_KEYS.map((key) => SettingsService.getSetting(key)));
+        const loaded = Object.fromEntries(AI_KEYS.map((key, i) => [key, values[i]]));
+        if (live) setForm({ ...loaded, ai_enabled: loaded.ai_enabled !== "false" });
+        const stats = await AiService.getSummary().catch(() => null);
+        if (live) setSummary(stats);
+      } catch (err) {
+        if (live) onError(err.message || "Could not load the AI settings.");
+      }
+    })();
+    return () => { live = false; };
+    // load once; onError is a new function on every render of the parent
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!form) return <p className="meta">Loading…</p>;
+
+  const set = (name, value) => setForm((current) => ({ ...current, [name]: value }));
+
+  const save = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      await SettingsService.updateSetting("ai_enabled", form.ai_enabled ? "true" : "false");
+      await SettingsService.updateSetting("ai_daily_budget", String(Math.max(0, Math.floor(Number(form.ai_daily_budget) || 0))));
+      await SettingsService.updateSetting("ai_max_reply_tokens", String(Math.min(800, Math.max(50, Math.floor(Number(form.ai_max_reply_tokens) || 300)))));
+      await SettingsService.updateSetting("ai_help_text", form.ai_help_text);
+      onSaved();
+    } catch (err) {
+      onError(err.message || "Could not save the AI settings.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form className="mm-pl-admin-card" onSubmit={save}>
+      <h3>AI assistant</h3>
+      <p className="meta">Each plan's daily question allowance is set in "Plans and prices". Changes here apply within a minute.</p>
+
+      {summary && (
+        <div className="mm-pl-summary" style={{ marginBottom: 14 }}>
+          <div><span>Questions today</span><span>{summary.today}</span></div>
+          <div><span>People today</span><span>{summary.people_today}</span></div>
+          <div><span>Last 7 days</span><span>{summary.last7}</span></div>
+          <div><span>Average size (tokens)</span><span>{summary.avg_tokens || "not measured yet"}</span></div>
+        </div>
+      )}
+
+      <div className="mm-pl-form-grid">
+        <label>Assistant
+          <select value={form.ai_enabled ? "on" : "off"} onChange={(e) => set("ai_enabled", e.target.value === "on")}>
+            <option value="on">On</option>
+            <option value="off">Off (stops all answers)</option>
+          </select>
+        </label>
+        <label>Daily budget, all users (0 = none)
+          <input inputMode="numeric" value={form.ai_daily_budget} onChange={(e) => set("ai_daily_budget", e.target.value)} />
+        </label>
+        <label>Longest reply (50 to 800 tokens)
+          <input inputMode="numeric" value={form.ai_max_reply_tokens} onChange={(e) => set("ai_max_reply_tokens", e.target.value)} />
+        </label>
+        <label className="wide">What the assistant knows about MAK MART
+          <textarea rows={14} value={form.ai_help_text} onChange={(e) => set("ai_help_text", e.target.value)} />
+        </label>
+      </div>
+      <p className="meta">Plan names, prices and features are added automatically from your plans. Don't put prices in this text.</p>
+      <button type="submit" className="mm-pl-btn" disabled={saving}>{saving ? "Saving…" : "Save AI settings"}</button>
+    </form>
+  );
 }
 
 export default AdminPlans;

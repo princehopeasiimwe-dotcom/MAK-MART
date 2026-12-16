@@ -1,0 +1,21 @@
+# MAK MART AI assistant (Cloudflare Worker + Workers AI)
+# Deploy from this folder with:  npx wrangler deploy
+
+name = "mak-mart-ai"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Gives the Worker access to Cloudflare's hosted AI models
+[ai]
+binding = "AI"
+
+[vars]
+# Your Supabase project (the same values the website already uses; the anon key is public)
+SUPABASE_URL = "https://your-project.supabase.co"
+SUPABASE_ANON_KEY = "your-anon-key"
+
+# Websites allowed to call this Worker, separated by commas, no trailing slash
+ALLOWED_ORIGINS = "https://your-site.vercel.app,http://localhost:5173"
+
+# Which hosted model answers. Check Cloudflare's Workers AI model catalog for current names.
+AI_MODEL = "@cf/meta/llama-3.1-8b-instruct"

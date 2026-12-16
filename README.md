@@ -106,6 +106,10 @@ Run the SQL files in `supabase/migrations/` in numeric order in the Supabase SQL
 
 Real admin rights come from the `admins` table, not from a profile label.
 
+### AI assistant (optional)
+
+A Cloudflare Worker in `worker-ai/` answers questions about the app using Cloudflare's hosted AI. Daily allowances per plan, a daily budget, an on/off switch and the help text are all edited in the admin dashboard. Setup steps are in `worker-ai/README.md`. Run migration `029_ai_assistant.sql` first.
+
 ### Moving old images to R2
 
 `scripts/migrate-images-to-r2.mjs` copies any pictures still in Supabase Storage to R2 and updates the database. It does a dry run by default, and supports `--apply`, `--rollback` and `--delete-old`.
