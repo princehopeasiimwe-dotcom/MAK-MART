@@ -44,7 +44,7 @@ function Footer() {
 
         <div className="mm-footer__col">
           <h3>For our community</h3>
-          <Link to="/vendor/signup">Become a vendor</Link>
+          <Link to="/vendor/signup">Subscribe and become a vendor</Link>
           <Link to="/vendor/dashboard">Vendor dashboard</Link>
           <Link to="/provider/signup">Service providers</Link>
           <Link to="/account">Your account</Link>

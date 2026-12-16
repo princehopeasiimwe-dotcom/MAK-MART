@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from "react";
 import { Outlet, NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -19,6 +20,17 @@ import NotificationBell from "../common/NotificationBell";
 import SellProductsCard from "../provider/SellProductsCard";
 import OfferServiceCard from "../vendor/OfferServiceCard";
 import UniversityEmailCard from "../vendor/UniversityEmailCard";
+import SubscriptionService from "../../services/subscriptionService";
+import PlanPickerModal from "../plans/PlanPickerModal";
+import PlanStatusChip from "../plans/PlanStatusChip";
+
+// A vendor or provider must choose Free or a paid plan before the dashboard opens.
+// Shoppers without a store or service profile are never asked.
+function needsPlanChoice(status) {
+  if (!status) return false;
+  if (status.choice == null) return true;
+  return status.choice === "paid" && !status.subscription && !status.pending;
+}
 
 // Pages that only make sense once the account owns that kind of record.
 // Everything else (dashboard, messages) is open to every signed-in account.
@@ -29,6 +41,34 @@ const NEEDS_SERVICES = ["services", "requests"];
 // menu is the same wherever you are. /vendor/* and /provider/* both use it.
 function SellerDashboardLayout() {
   const { vendor, serviceProvider, profile, isAdmin, signOut, user } = useAuth();
+
+  const sellerRecord = Boolean(vendor || serviceProvider) && !isAdmin;
+  const [planStatus, setPlanStatus] = useState(null);
+  const [plans, setPlans] = useState([]);
+  const [planMenuOpen, setPlanMenuOpen] = useState(false);
+
+  const userId = user?.id;
+  const loadPlanStatus = useCallback(async () => {
+    if (!userId || !sellerRecord) return;
+    try {
+      setPlanStatus(await SubscriptionService.getMyPlanStatus(userId));
+    } catch {
+      // never block the dashboard because of a plan lookup
+      setPlanStatus({ choice: "legacy", subscription: null, pending: false, latestPayment: null });
+    }
+  }, [userId, sellerRecord]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadPlanStatus();
+    if (sellerRecord) {
+      SubscriptionService.listPlans().then(setPlans).catch(() => setPlans([]));
+    }
+  }, [loadPlanStatus, sellerRecord]);
+
+  const planLoading = sellerRecord && !planStatus;
+  const mustChoosePlan = sellerRecord && needsPlanChoice(planStatus);
+  const currentPlanName = plans.find((plan) => plan.id === planStatus?.subscription?.plan_id)?.name;
   const unread = useUnreadMessages(user?.id);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -72,7 +112,9 @@ function SellerDashboardLayout() {
   };
 
   let content = <Outlet />;
-  if (!isAdmin) {
+  if (planLoading) {
+    content = <section className="dashboard-page"><p>Loading your account…</p></section>;
+  } else if (!isAdmin) {
     if (missingStore) content = <section className="dashboard-page"><SellProductsCard /></section>;
     else if (missingServices) content = <section className="dashboard-page"><OfferServiceCard /></section>;
   }
@@ -179,8 +221,27 @@ function SellerDashboardLayout() {
 
       <main className="dashboard-main">
         <div className="dashboard-topbar">
+          {sellerRecord && planStatus && !mustChoosePlan && (
+            <PlanStatusChip
+              status={planStatus}
+              planName={currentPlanName}
+              onOpen={() => setPlanMenuOpen(true)}
+            />
+          )}
           <NotificationBell />
         </div>
+
+        {sellerRecord && planStatus && (mustChoosePlan || planMenuOpen) && (
+          <PlanPickerModal
+            mode={mustChoosePlan ? "required" : "browse"}
+            status={planStatus}
+            onClose={() => setPlanMenuOpen(false)}
+            onChanged={async () => {
+              setPlanMenuOpen(false);
+              await loadPlanStatus();
+            }}
+          />
+        )}
 
         <section className="dashboard-page dashboard-page--notice">
           <UniversityEmailCard />

@@ -119,6 +119,35 @@ const SubscriptionService = {
     if (error) throw error;
   },
 
+  // Everything the dashboard needs to show the plan and decide whether to ask for a choice
+  async getMyPlanStatus(userId) {
+    const [onboarding, subscription, latest] = await Promise.all([
+      supabase.from("account_onboarding").select("choice").eq("user_id", userId).maybeSingle(),
+      this.getMySubscription(userId),
+      supabase
+        .from("payment_requests")
+        .select("id, plan_id, period, status, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+    if (onboarding.error) throw onboarding.error;
+    if (latest.error) throw latest.error;
+    const latestPayment = latest.data || null;
+    return {
+      choice: onboarding.data?.choice ?? null,
+      subscription,
+      latestPayment,
+      pending: latestPayment?.status === "pending",
+    };
+  },
+
+  async chooseFreePlan() {
+    const { error } = await supabase.rpc("choose_free_plan");
+    if (error) throw error;
+  },
+
   // Public badges: { [userId]: true } for accounts with an active Pro plan
   async getProBadges(userIds) {
     if (!userIds?.length) return {};

@@ -174,9 +174,6 @@ function Navbar() {
           <NavLink to="/marketplace/events" className="mm-nav__link">
             Events
           </NavLink>
-          <NavLink to="/plans" className="mm-nav__link">
-            Plans
-          </NavLink>
           <NavLink to="/marketplace/vendors" className="mm-nav__link">
             Vendors
           </NavLink>
@@ -199,7 +196,7 @@ function Navbar() {
               <Link to="/signup">Create an account</Link>
             </>
           )}
-          {!isVendor && <Link to="/vendor/signup">Become a vendor</Link>}
+          {!isVendor && <Link to="/vendor/signup">Subscribe and become a vendor</Link>}
           {!isServiceProvider && <Link to="/provider/signup">Offer a service</Link>}
         </div>
       )}

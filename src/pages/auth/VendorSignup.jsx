@@ -16,7 +16,7 @@ import { isUniversityEmail } from "../../lib/universityEmail";
 import usePageSeo from "../../hooks/usePageSeo";
 
 function VendorSignUp({ accountType = "vendor" }) {
-  usePageSeo({ title: accountType === "service_provider" ? "Offer a service" : "Become a vendor" });
+  usePageSeo({ title: accountType === "service_provider" ? "Offer a service" : "Subscribe and become a vendor" });
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -228,7 +228,7 @@ function VendorSignUp({ accountType = "vendor" }) {
           <div className="form-error" role="alert">
             This webmail already has a MAK MART account, so you don't need to sign up again.{" "}
             <Link to="/login" onClick={goLogin}>Log in</Link>, then tap{" "}
-            {isProvider ? "Offer a service" : "Become a vendor"} again to turn that same account
+            {isProvider ? "Offer a service" : "Subscribe and become a vendor"} again to turn that same account
             into a {isProvider ? "service" : "vendor"} account.
           </div>
         )}
@@ -305,7 +305,7 @@ function VendorSignUp({ accountType = "vendor" }) {
               ? "Creating account..."
               : isProvider
                 ? "Create Provider Account"
-                : "Create Vendor Account"}
+                : "Subscribe and become a vendor"}
           </button>
         </form>
 

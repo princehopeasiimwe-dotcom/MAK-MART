@@ -106,7 +106,7 @@ function VendorLogin() {
           </p>
 
           <p>
-            Want to sell? <Link to="/vendor/signup">Become a vendor</Link>
+            Want to sell? <Link to="/vendor/signup">Subscribe and become a vendor</Link>
             {" · "}
             <Link to="/provider/signup">Offer a service</Link>
           </p>

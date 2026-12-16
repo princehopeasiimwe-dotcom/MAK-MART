@@ -56,7 +56,7 @@ function AdminPlans() {
     setBusyId(payment.id);
     try {
       await SubscriptionService.approvePayment(payment.id);
-      flash("Approved. The plan is now active for this account.");
+      flash("Approved. The plan is active and the store or services are now live.");
       await load();
     } catch (err) {
       flash(err.message, "error");
@@ -131,7 +131,7 @@ function AdminPlans() {
                   <div className="actions" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button
                       type="button"
-                      className="mm-pl-btn mm-pl-btn--olive"
+                      className="mm-pl-btn mm-pl-btn--dark"
                       disabled={busyId === payment.id}
                       onClick={() => approve(payment)}
                     >
@@ -236,7 +236,6 @@ function PlanEditor({ plan, onSaved, onError }) {
 
       <div className="mm-pl-check-row">
         <label><input type="checkbox" checked={form.pro_badge} onChange={(e) => set("pro_badge", e.target.checked)} /> Pro badge</label>
-        <label><input type="checkbox" checked={form.guest_export} onChange={(e) => set("guest_export", e.target.checked)} /> Guest list export</label>
         <label><input type="checkbox" checked={form.store_site} onChange={(e) => set("store_site", e.target.checked)} /> Custom store site</label>
       </div>
 
@@ -310,7 +309,6 @@ function toForm(plan) {
     analytics_days: plan.analytics_days == null ? "" : String(plan.analytics_days),
     featured_slots: String(plan.featured_slots ?? 0),
     featured_event_slots: String(plan.featured_event_slots ?? 0),
-    guest_export: plan.guest_export,
     store_site: plan.store_site,
     pro_badge: plan.pro_badge,
     highlights: (plan.highlights || []).join("\n"),
@@ -337,7 +335,6 @@ function fromForm(form) {
     analytics_days: toNumberOrNull(form.analytics_days),
     featured_slots: toNumberOrNull(form.featured_slots) ?? 0,
     featured_event_slots: toNumberOrNull(form.featured_event_slots) ?? 0,
-    guest_export: form.guest_export,
     store_site: form.store_site,
     pro_badge: form.pro_badge,
     highlights: form.highlights.split("\n").map((line) => line.trim()).filter(Boolean),

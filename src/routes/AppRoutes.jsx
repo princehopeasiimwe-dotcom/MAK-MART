@@ -63,8 +63,6 @@ const AdminReports = lazy(() => import("../pages/admin/AdminReports"));
 const AdminCategories = lazy(() => import("../pages/admin/AdminCategories"));
 const AdminSettings = lazy(() => import("../pages/admin/AdminSettings"));
 const AdminPlans = lazy(() => import("../pages/admin/AdminPlans"));
-const Plans = lazy(() => import("../pages/plans/Plans"));
-const PlanCheckout = lazy(() => import("../pages/plans/Checkout"));
 
 function AppRoutes() {
   return (
@@ -87,8 +85,6 @@ function AppRoutes() {
         />
                 <Route path="/cart" element={<Cart />} />
         <Route path="/account" element={<Account />} />
-        <Route path="/plans" element={<Plans />} />
-        <Route path="/plans/checkout/:planId" element={<PlanCheckout />} />
         <Route path="/messages" element={<MessagesRedirect />} />
         <Route
           path="/marketplace/vendors"
