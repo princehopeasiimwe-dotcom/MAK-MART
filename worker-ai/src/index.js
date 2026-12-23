@@ -101,6 +101,30 @@ async function loadContext(env, token) {
   return contextCache;
 }
 
+// Older models answer in result.response. Newer ones (Gemma, GPT-OSS, GLM and
+// others) answer in the OpenAI style: result.choices[0].message.content.
+export function extractReply(result) {
+  if (!result) return "";
+  const candidates = [
+    result.response,
+    result.choices?.[0]?.message?.content,
+    result.choices?.[0]?.text,
+    result.result?.response,
+    result.output_text,
+  ];
+  for (const item of candidates) {
+    if (typeof item === "string" && item.trim()) return item.trim();
+    if (Array.isArray(item)) {
+      const text = item.map((part) => (typeof part === "string" ? part : part?.text || "")).join("").trim();
+      if (text) return text;
+    }
+  }
+  return "";
+}
+
+const DEFAULT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
+const MODEL_NAME = /^@cf\/[A-Za-z0-9._\-\/]+$/;
+
 const REFUSALS = {
   signin: [401, "Please sign in to use the assistant."],
   off: [503, "The assistant is switched off right now. Please try again later."],
@@ -148,28 +172,59 @@ export default {
       return json(request, env, { error: message, reason: spend?.reason, remaining: 0 }, status);
     }
 
-    // 3. answer
+    // 3. answer. The plan's model first; if it fails (for example it was
+    // retired), the Worker's default model; if that fails too, give the request back.
+    const fallback = env.AI_MODEL || DEFAULT_MODEL;
+    const planned = typeof spend.model === "string" && MODEL_NAME.test(spend.model) ? spend.model : fallback;
+    const attempts = planned === fallback ? [fallback] : [planned, fallback];
+
     try {
       const context = await loadContext(env, token);
-      const result = await env.AI.run(env.AI_MODEL || "@cf/meta/llama-3.1-8b-instruct", {
-        messages: [{ role: "system", content: context.text }, ...messages],
-        max_tokens: context.maxTokens,
-        temperature: 0.2,
-      });
-
-      const reply = String(result?.response ?? "").trim();
-      if (result?.usage && spend.id) {
-        // best effort: noting the real size lets the admin see true costs
-        sb(env, token, "/rest/v1/rpc/ai_record_usage", {
-          method: "POST",
-          body: JSON.stringify({ p_id: spend.id, p_prompt: result.usage.prompt_tokens ?? null, p_completion: result.usage.completion_tokens ?? null }),
-        }).catch(() => {});
+      let result = null;
+      let lastError = null;
+      for (const model of attempts) {
+        try {
+          // "Thinking" models can spend the whole reply length on hidden
+          // reasoning and return nothing. If that happens, retry with more room.
+          let room = context.maxTokens;
+          for (let round = 0; round < 3; round++) {
+            result = await env.AI.run(model, {
+              messages: [{ role: "system", content: context.text }, ...messages],
+              max_tokens: room,
+              temperature: 0.2,
+            });
+            if (extractReply(result)) break;
+            const cutOff = result?.choices?.[0]?.finish_reason === "length";
+            if (!cutOff) break;
+            room = Math.min(room * 3, 2500);
+          }
+          if (extractReply(result)) break;
+          lastError = new Error("empty answer from " + model + (result?.choices?.[0]?.finish_reason ? " (" + result.choices[0].finish_reason + ")" : ""));
+          result = null;
+        } catch (err) {
+          lastError = err;
+          console.error("model failed", model, err && err.message);
+        }
       }
-      if (!reply) return json(request, env, { error: "I couldn't come up with an answer. Please try asking another way." }, 502);
+
+      const reply = extractReply(result);
+      if (!reply) throw lastError || new Error("no answer");
+
+      // mark the request as delivered (it can no longer be refunded) and note its size
+      await sb(env, token, "/rest/v1/rpc/ai_record_usage", {
+        method: "POST",
+        body: JSON.stringify({ p_id: spend.id, p_prompt: result?.usage?.prompt_tokens ?? null, p_completion: result?.usage?.completion_tokens ?? null }),
+      }).catch(() => {});
 
       return json(request, env, { reply, remaining: spend.remaining, limit: spend.limit });
-    } catch {
-      return json(request, env, { error: "The assistant had a problem. Please try again." }, 502);
+    } catch (err) {
+      console.error("assistant failed", err && err.message);
+      if (spend.id) {
+        await sb(env, token, "/rest/v1/rpc/ai_refund_help", { method: "POST", body: JSON.stringify({ p_id: spend.id }) }).catch(() => {});
+      }
+      // Set DEBUG_ERRORS to "true" in the Worker settings to see the real reason in the chat.
+      const detail = env.DEBUG_ERRORS === "true" ? " Reason: " + String(err && err.message ? err.message : err) : "";
+      return json(request, env, { error: "The assistant had a problem. You were not charged a question. Please try again." + detail, remaining: spend.remaining + 1 }, 502);
     }
   },
 };

@@ -108,7 +108,7 @@ Real admin rights come from the `admins` table, not from a profile label.
 
 ### AI assistant (optional)
 
-A Cloudflare Worker in `worker-ai/` answers questions about the app using Cloudflare's hosted AI. Daily allowances per plan, a daily budget, an on/off switch and the help text are all edited in the admin dashboard. Setup steps are in `worker-ai/README.md`. Run migration `029_ai_assistant.sql` first.
+A Cloudflare Worker in `worker-ai/` answers questions about the app using Cloudflare's hosted AI. Daily allowances per plan, a daily budget, an on/off switch and the help text are all edited in the admin dashboard. Setup steps are in `worker-ai/README.md`. Run migrations `029_ai_assistant.sql` and `030_ai_model_per_plan.sql` first.
 
 ### Moving old images to R2
 
