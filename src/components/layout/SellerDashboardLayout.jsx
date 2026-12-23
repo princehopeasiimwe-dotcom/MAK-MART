@@ -1,19 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { Outlet, NavLink, Link, useLocation, useNavigate } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Package,
-  CalendarDays,
-  ShoppingCart,
-  User,
-  Store,
-  LogOut,
-  BarChart3,
-  Wrench,
-  Inbox,
-  MessageSquare,
-  Receipt,
-} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 import useUnreadMessages from "../../hooks/useUnreadMessages";
 import NotificationBell from "../common/NotificationBell";
@@ -21,8 +7,12 @@ import SellProductsCard from "../provider/SellProductsCard";
 import OfferServiceCard from "../vendor/OfferServiceCard";
 import UniversityEmailCard from "../vendor/UniversityEmailCard";
 import SubscriptionService from "../../services/subscriptionService";
+import { aiEnabled } from "../../services/aiService";
 import PlanPickerModal from "../plans/PlanPickerModal";
 import PlanStatusChip from "../plans/PlanStatusChip";
+import DashboardNav from "../dashboard/DashboardNav";
+import DashboardTopbar from "../dashboard/DashboardTopbar";
+import { buildNav, buildActions, dockSecondKey } from "../dashboard/navConfig";
 
 // A vendor or provider must choose Free or a paid plan before the dashboard opens.
 // Shoppers without a store or service profile are never asked.
@@ -106,6 +96,43 @@ function SellerDashboardLayout() {
   // Insights and Profile exist for both sides; point at whichever the account has.
   const side = !hasStore && hasServices ? "provider" : "vendor";
 
+  const items = useMemo(
+    () => buildNav({ area, side, hasStore, hasServices, unread }),
+    [area, side, hasStore, hasServices, unread]
+  );
+  const actions = useMemo(() => buildActions({ hasStore, hasServices }), [hasStore, hasServices]);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [toast, setToast] = useState("");
+
+  const handleShare = async () => {
+    const useProvider = hasServices && (!hasStore || area === "provider");
+    const record = useProvider ? serviceProvider : vendor;
+    if (!record?.id) return;
+
+    const origin = window.location.origin;
+    const link = useProvider
+      ? `${origin}/providers/${record.id}?ref=status`
+      : `${origin}/marketplace/vendors/${record.id}?ref=status`;
+    const text = `${record.business_name} on MAK MART, Makerere's student marketplace.\n${link}`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+        return;
+      }
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(link);
+      setToast("Store link copied");
+    } catch {
+      setToast("Couldn't copy the link. Open Home to share it.");
+    }
+    setTimeout(() => setToast(""), 2600);
+  };
+
   const handleSignOut = async () => {
     await signOut();
     navigate("/login");
@@ -119,117 +146,43 @@ function SellerDashboardLayout() {
     else if (missingServices) content = <section className="dashboard-page"><OfferServiceCard /></section>;
   }
 
+  const planChipReady = sellerRecord && planStatus && !mustChoosePlan;
+  const planChip = planChipReady ? (
+    <PlanStatusChip
+      status={planStatus}
+      planName={currentPlanName}
+      onOpen={() => setPlanMenuOpen(true)}
+    />
+  ) : null;
+
   return (
-    <div className="dashboard-layout">
-      <aside className="dashboard-sidebar">
-        <div className="dashboard-brand">
-          <Store size={25} />
-          <span>MAK MART</span>
-        </div>
-
-        <div className="dashboard-store">
-          <small>{label}</small>
-          <strong>{name}</strong>
-        </div>
-
-        <nav className="dashboard-nav">
-          <NavLink to={`/${area}/dashboard`}>
-            <LayoutDashboard size={19} />
-            Dashboard
-          </NavLink>
-
-          <NavLink to="/vendor/products">
-            <Package size={19} />
-            Products
-          </NavLink>
-
-          <NavLink to="/provider/services">
-            <Wrench size={19} />
-            Services
-          </NavLink>
-
-          <NavLink to="/vendor/orders">
-            <ShoppingCart size={19} />
-            Orders
-          </NavLink>
-
-          <NavLink to="/provider/requests">
-            <Inbox size={19} />
-            Requests
-          </NavLink>
-
-          <NavLink to="/vendor/events">
-            <CalendarDays size={19} />
-            Events
-          </NavLink>
-
-          <NavLink to={`/${area}/messages`}>
-            <MessageSquare size={19} />
-            Messages
-            {unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread}</span>}
-          </NavLink>
-
-          <NavLink to="/vendor/sales">
-            <Receipt size={19} />
-            Sales report
-          </NavLink>
-
-          <NavLink to={`/${side}/insights`}>
-            <BarChart3 size={19} />
-            {hasStore && hasServices ? "Store insights" : "Insights"}
-          </NavLink>
-
-          {hasStore && hasServices && (
-            <NavLink to="/provider/insights">
-              <BarChart3 size={19} />
-              Service insights
-            </NavLink>
-          )}
-
-          <NavLink to={`/${side}/profile`}>
-            <User size={19} />
-            {hasStore && hasServices ? "Store profile" : "Profile"}
-          </NavLink>
-
-          {hasStore && hasServices && (
-            <NavLink to="/provider/profile">
-              <User size={19} />
-              Service profile
-            </NavLink>
-          )}
-        </nav>
-
-        <Link
-          to="/"
-          className="dashboard-sidebar__signout dashboard-sidebar__home"
-          aria-label="View marketplace"
-        >
-          <Store size={18} />
-          <span className="dashboard-sidebar__label">View marketplace</span>
-        </Link>
-
-        <button
-          type="button"
-          className="dashboard-sidebar__signout"
-          aria-label="Sign out"
-          onClick={handleSignOut}
-        >
-          <LogOut size={18} />
-          <span className="dashboard-sidebar__label">Sign out</span>
-        </button>
-      </aside>
+    <div className="dashboard-layout dn-layout">
+      <DashboardNav
+        items={items}
+        actions={actions}
+        brandName={name}
+        roleLabel={label}
+        planSlot={planChip}
+        canChangePlan={Boolean(planChipReady)}
+        aiOn={aiEnabled}
+        dockSecondKey={dockSecondKey({ hasStore, hasServices })}
+        paletteOpen={paletteOpen}
+        setPaletteOpen={setPaletteOpen}
+        onOpenPlans={() => setPlanMenuOpen(true)}
+        onShare={handleShare}
+        onSignOut={handleSignOut}
+      />
 
       <main className="dashboard-main">
-        <div className="dashboard-topbar">
-          {sellerRecord && planStatus && !mustChoosePlan && (
-            <PlanStatusChip
-              status={planStatus}
-              planName={currentPlanName}
-              onOpen={() => setPlanMenuOpen(true)}
-            />
-          )}
+        <DashboardTopbar
+          brandName={name}
+          roleLabel={label}
+          aiOn={aiEnabled}
+          onOpenPalette={() => setPaletteOpen(true)}
+        >
+          {planChip && <span className="dn-phone-only">{planChip}</span>}
           <NotificationBell />
-        </div>
+        </DashboardTopbar>
 
         {sellerRecord && planStatus && (mustChoosePlan || planMenuOpen) && (
           <PlanPickerModal
@@ -249,6 +202,8 @@ function SellerDashboardLayout() {
 
         {content}
       </main>
+
+      {toast && <div className="dn-toast" role="status">{toast}</div>}
     </div>
   );
 }
