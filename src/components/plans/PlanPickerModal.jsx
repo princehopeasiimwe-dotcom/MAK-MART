@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 
 import SubscriptionService from "../../services/subscriptionService";
-import { formatUGX, formatUGX } from "../../utils/currency";
+import { formatUGX } from "../../utils/currency";
 import { formatDate } from "../../utils/formatters";
 import { semesterSavingPercent } from "../../utils/payments";
 import ProBadge from "../common/ProBadge";
