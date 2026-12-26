@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 
 import SubscriptionService from "../../services/subscriptionService";
-import { formatUGX } from "../../utils/currency";
+import { formatUSD, formatUSD } from "../../utils/currency";
 import { formatDate } from "../../utils/formatters";
 import { semesterSavingPercent } from "../../utils/payments";
 import ProBadge from "../common/ProBadge";
@@ -168,7 +168,7 @@ function PlanPickerModal({ mode = "browse", status, onClose, onChanged }) {
                     </div>
 
                     <div className="mm-pl-price">
-                      <strong>{isFree ? "Free" : formatUGX(price)}</strong>
+                      <strong>{isFree ? "Free" : formatUSD(price)}</strong>
                       {!isFree && <span>{period === "semester" ? "per semester" : "per month"}</span>}
                     </div>
 
