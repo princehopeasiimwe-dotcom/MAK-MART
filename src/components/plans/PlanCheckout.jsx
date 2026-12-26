@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Check, Copy, X } from "lucide-react";
 
 import SubscriptionService from "../../services/subscriptionService";
-import { formatUSD } from "../../utils/currency";
+import { formatUGX } from "../../utils/currency";
 import { periodLabel, periodMonths, cleanPhone, cleanTransactionRef } from "../../utils/payments";
 import SpotlightTour from "./SpotlightTour";
 import "../../styles/plans.css";
@@ -167,12 +167,12 @@ function PlanCheckout({ plan, period, payee, onBack, onClose, onSubmitted }) {
             <div><span>Plan</span><span>{plan.name}</span></div>
             <div><span>Period</span><span>{periodLabel(period)}</span></div>
             <div><span>Covers</span><span>{months} {months === 1 ? "month" : "months"}</span></div>
-            <div className="total"><span>Amount to pay</span><span>{formatUSD(amount)}</span></div>
+            <div className="total"><span>Amount to pay</span><span>{formatUGX(amount)}</span></div>
           </div>
         </section>
 
         <section className="mm-pl-section mm-pl-payee" data-tour="payee">
-          <small>Send {formatUSD(amount)} to</small>
+          <small>Send {formatUGX(amount)} to</small>
           {payeeReady ? (
             <>
               <strong>{payee.name}</strong>
@@ -195,7 +195,7 @@ function PlanCheckout({ plan, period, payee, onBack, onClose, onSubmitted }) {
             <li><span>1</span><span>Open {payee?.method || "mobile money"} on the phone you'll pay from.</span></li>
             <li><span>2</span><span>Choose Send Money and enter the number above.</span></li>
             <li><span>3</span><span>Check the name on the screen says <strong>{payee?.name || "the name above"}</strong>. If it doesn't, stop and don't pay.</span></li>
-            <li><span>4</span><span>Enter exactly {formatUSD(amount)} and confirm with your PIN.</span></li>
+            <li><span>4</span><span>Enter exactly {formatUGX(amount)} and confirm with your PIN.</span></li>
             <li><span>5</span><span>Keep the confirmation SMS. It has the transaction ID.</span></li>
           </ol>
           <p className="mm-pl-warn">MAK MART will never ask for your PIN.</p>
