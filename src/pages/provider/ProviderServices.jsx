@@ -8,6 +8,7 @@ import Modal from "../../components/common/modal";
 import usePlatformLimit from "../../hooks/usePlatformLimit";
 import SwitchListingModal from "../../components/common/SwitchListingModal";
 import ErrorMessage from "../../components/common/ErrorMessage";
+import useOpenOnNew from "../../hooks/useOpenOnNew";
 
 function ProviderServices() {
   const { serviceProvider } = useAuth();
@@ -61,6 +62,8 @@ function ProviderServices() {
 
     setModalOpen(true);
   };
+
+  useOpenOnNew(() => openEditor(null), Boolean(serviceProvider));
 
   const handleSubmit = async (data, packages = []) => {
     let saved;

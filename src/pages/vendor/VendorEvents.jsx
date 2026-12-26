@@ -4,6 +4,7 @@ import useEvents from "../../hooks/useEvents";
 import EventForm from "../../components/vendor/EventForm";
 import Modal from "../../components/common/modal";
 import usePlatformLimit from "../../hooks/usePlatformLimit";
+import useOpenOnNew from "../../hooks/useOpenOnNew";
 
 // Ended = past its end time (or 24h after start when no end time was set)
 function isEnded(event) {
@@ -36,6 +37,11 @@ function VendorEvents() {
 
   const [selectedEvent, setSelectedEvent] =
     useState(null);
+
+  useOpenOnNew(() => {
+    setSelectedEvent(null);
+    setModalOpen(true);
+  }, !loading && !atLimit);
 
   const handleSubmit = async (data) => {
     if (selectedEvent) {

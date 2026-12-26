@@ -118,3 +118,9 @@
   .mm-ai-fab { bottom: 24px; right: 24px; }
   .mm-ai-panel { left: auto; right: 24px; bottom: 24px; width: 380px; max-height: 600px; }
 }
+
+/* inside the seller dashboards the panel sits above the bottom dock */
+.mm-ai-panel--dash { bottom: calc(100px + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) {
+  .mm-ai-panel--dash { bottom: 24px; }
+}

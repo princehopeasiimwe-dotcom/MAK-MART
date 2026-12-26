@@ -240,6 +240,9 @@ function PlanEditor({ plan, onSaved, onError }) {
         <label>Insights days (blank = full history)<input inputMode="numeric" value={form.analytics_days} onChange={(e) => set("analytics_days", e.target.value)} /></label>
         <label>Featured store slots a month<input inputMode="numeric" value={form.featured_slots} onChange={(e) => set("featured_slots", e.target.value)} /></label>
         <label>AI questions a day<input inputMode="numeric" value={form.ai_help_per_day} onChange={(e) => set("ai_help_per_day", e.target.value)} /></label>
+        <label className="wide">AI model for this plan (blank = Worker default)
+          <input value={form.ai_model} onChange={(e) => set("ai_model", e.target.value)} placeholder="@cf/meta/llama-3.1-8b-instruct-fp8" autoCapitalize="none" spellCheck={false} />
+        </label>
         <label>Featured event slots a month<input inputMode="numeric" value={form.featured_event_slots} onChange={(e) => set("featured_event_slots", e.target.value)} /></label>
         <label className="wide">What people see (one line each)
           <textarea value={form.highlights} onChange={(e) => set("highlights", e.target.value)} />
@@ -322,6 +325,7 @@ function toForm(plan) {
     featured_slots: String(plan.featured_slots ?? 0),
     featured_event_slots: String(plan.featured_event_slots ?? 0),
     ai_help_per_day: String(plan.ai_help_per_day ?? 5),
+    ai_model: plan.ai_model || "",
     store_site: plan.store_site,
     pro_badge: plan.pro_badge,
     highlights: (plan.highlights || []).join("\n"),
@@ -349,6 +353,7 @@ function fromForm(form) {
     featured_slots: toNumberOrNull(form.featured_slots) ?? 0,
     featured_event_slots: toNumberOrNull(form.featured_event_slots) ?? 0,
     ai_help_per_day: toNumberOrNull(form.ai_help_per_day) ?? 0,
+    ai_model: form.ai_model.trim() || null,
     store_site: form.store_site,
     pro_badge: form.pro_badge,
     highlights: form.highlights.split("\n").map((line) => line.trim()).filter(Boolean),

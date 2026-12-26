@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import SettingsService from "../../services/settingsService";
 import useAuth from "../../hooks/useAuth";
 import useProducts from "../../hooks/useProducts";
+import useOpenOnNew from "../../hooks/useOpenOnNew";
 
 import ProductManagement from "../../components/vendor/ProductManager";
 import ProductForm from "../../components/vendor/productForm";
@@ -60,6 +61,8 @@ function VendorProducts() {
     setSelectedProduct(null);
     setModalOpen(true);
   };
+
+  useOpenOnNew(handleAdd, Boolean(vendor));
 
   const handleEdit = (product) => {
     setSelectedProduct(product);

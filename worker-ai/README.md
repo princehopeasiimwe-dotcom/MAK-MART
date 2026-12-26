@@ -9,7 +9,7 @@ This is separate from the image-upload Worker in the project root (`wrangler.tom
 ## One-time setup
 
 1. **Cloudflare account.** Sign up free at dash.cloudflare.com.
-2. **Run the database migration.** In Supabase, SQL Editor, run `supabase/migrations/029_ai_assistant.sql` (after 026, 027 and 028).
+2. **Run the database migrations.** In Supabase, SQL Editor, run `029_ai_assistant.sql` and then `030_ai_model_per_plan.sql` (after 026, 027 and 028).
 3. **Fill in `worker-ai/wrangler.toml`:**
    - `SUPABASE_URL` and `SUPABASE_ANON_KEY`: the same values as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the anon key is public).
    - `ALLOWED_ORIGINS`: your live website address, for example `https://mak-mart.vercel.app`. Add `http://localhost:5173` for local testing. Only these sites can use the Worker.
@@ -44,9 +44,13 @@ node test.mjs
 - Workers AI has a free daily allowance shared by your whole account and a small charge beyond it. Check Cloudflare's current Workers AI pricing before you set generous limits.
 - The **Off** switch stops all answers immediately.
 
-## Changing the model
+## Choosing models
 
-Set `AI_MODEL` in `wrangler.toml` to any text model in Cloudflare's Workers AI catalog, then run `npx wrangler deploy` again. Bigger models answer better and cost more per question.
+Each plan has its own model, set in the admin dashboard under "Plans and prices" ("AI model for this plan"). Free can use a small cheap model and Pro a bigger one. Bigger models answer better and cost more of your Cloudflare allowance per question. Use any text model name from Cloudflare's Workers AI catalog (names start with `@cf/`).
+
+`AI_MODEL` in the Worker settings is the fallback. It is used when a plan has no model set, or when a plan's model fails (for example because Cloudflare retired it). Cloudflare retires models from time to time, so when you see "deprecated", change the model name in the admin dashboard. No code change or redeploy is needed.
+
+A failed answer is refunded automatically, so it never uses up someone's daily questions.
 
 ## Troubleshooting
 

@@ -36,6 +36,13 @@ function AssistantBubble() {
     if (open) inputRef.current?.focus();
   }, [open]);
 
+  // The dashboard menu has its own "Ask AI" buttons that open this panel
+  useEffect(() => {
+    const openFromMenu = () => setOpen(true);
+    window.addEventListener("mm-open-assistant", openFromMenu);
+    return () => window.removeEventListener("mm-open-assistant", openFromMenu);
+  }, []);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (event) => event.key === "Escape" && setOpen(false);
@@ -44,6 +51,9 @@ function AssistantBubble() {
   }, [open]);
 
   if (!aiEnabled || !user || pathname.startsWith("/admin")) return null;
+
+  // Seller dashboards open the assistant from their own menu instead
+  const inDashboard = /^\/(vendor|provider)\//.test(pathname);
 
   const send = async (question) => {
     const content = (question ?? text).trim();
@@ -68,7 +78,7 @@ function AssistantBubble() {
 
   return (
     <>
-      {!open && (
+      {!open && !inDashboard && (
         <button type="button" className="mm-ai-fab" onClick={() => setOpen(true)} aria-label="Ask the MAK MART assistant">
           <Sparkles size={22} />
           <span>Ask</span>
@@ -76,7 +86,7 @@ function AssistantBubble() {
       )}
 
       {open && (
-        <section className="mm-ai-panel" role="dialog" aria-label="MAK MART assistant">
+        <section className={`mm-ai-panel ${inDashboard ? "mm-ai-panel--dash" : ""}`} role="dialog" aria-label="MAK MART assistant">
           <header className="mm-ai-head">
             <div>
               <strong>MAK MART Assistant</strong>
