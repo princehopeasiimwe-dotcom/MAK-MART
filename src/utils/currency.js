@@ -1,6 +1,6 @@
 export function formatCurrency(
   amount = 0,
-  currency = "UGX"
+  currency = "USD"
 ) {
   return new Intl.NumberFormat(
     "en-UG",
@@ -12,6 +12,6 @@ export function formatCurrency(
   ).format(Number(amount) || 0);
 }
 
-export function formatUGX(amount = 0) {
-  return formatCurrency(amount, "UGX");
+export function formatUSD(amount = 0) {
+  return formatCurrency(amount, "USD");
 }
