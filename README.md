@@ -103,6 +103,7 @@ See `R2_SETUP.md` for the full photo-storage walkthrough.
 Run the SQL files in `supabase/migrations/` in numeric order in the Supabase SQL editor. Each is safe to re-run. Recent ones to note:
 - `023`: unified dashboard and product/service switching
 - `024`: service and event limits, the approval guard (only admins can approve sellers), and upload quotas
+- `032`: plan prices in US dollars. People see the shilling amount beside the dollars, from a live rate fetched in the browser (open.er-api.com, refreshed about daily, with credit shown at checkout). The fallback rate and safe range are set in Admin > Plans and payments > Payee details. Old UGX prices are converted once at the fallback rate: check them in Plans and prices afterwards.
 
 Real admin rights come from the `admins` table, not from a profile label.
 

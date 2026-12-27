@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Crown, LogOut, Search, Sparkles, Store } from "lucide-react";
-import { GROUPS, matchEntries } from "./navConfig";
+import { GROUPS as DEFAULT_GROUPS, matchEntries } from "./navConfig";
 import "../../styles/dashnav.css";
 
 // Phone menu: a sheet that slides up from the bottom, under the thumb.
 // Search at the top, recent pages, then every page grouped in tiles.
-function Launcher({ pages, actions, recent, aiOn, canChangePlan, onPick, onAskAi, onOpenPlans, onHome, onSignOut, onClose }) {
+function Launcher({ groups = DEFAULT_GROUPS, pages, actions, recent, aiOn, canChangePlan, onPick, onAskAi, onOpenPlans, onHome, onSignOut, onClose }) {
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -81,7 +81,7 @@ function Launcher({ pages, actions, recent, aiOn, canChangePlan, onPick, onAskAi
               </>
             )}
 
-            {GROUPS.map((group) => {
+            {groups.map((group) => {
               const list = pages.filter((item) => item.group === group.id && item.key !== "home");
               const extras = group.id === "account";
               if (!list.length && !extras) return null;

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 
 import SubscriptionService from "../../services/subscriptionService";
-import { formatUGX } from "../../utils/currency";
+import PriceTag from "./PriceTag";
 import { formatDate } from "../../utils/formatters";
 import { semesterSavingPercent } from "../../utils/payments";
 import ProBadge from "../common/ProBadge";
@@ -57,7 +57,7 @@ function PlanPickerModal({ mode = "browse", status, onClose, onChanged }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [required, onClose]);
 
-  const popularId = useMemo(() => plans.find((plan) => plan.monthly_price > 0)?.id, [plans]);
+  const popularId = useMemo(() => plans.find((plan) => Number(plan.monthly_price) > 0)?.id, [plans]);
   const bestSaving = useMemo(
     () => Math.max(0, ...plans.map((plan) => semesterSavingPercent(plan, payee?.semesterMonths || 4))),
     [plans, payee]
@@ -147,7 +147,7 @@ function PlanPickerModal({ mode = "browse", status, onClose, onChanged }) {
           ) : (
             <div className="mm-pl-grid" style={{ marginTop: 0 }}>
               {plans.map((plan) => {
-                const isFree = plan.monthly_price === 0;
+                const isFree = Number(plan.monthly_price) === 0;
                 const price = period === "semester" ? plan.semester_price : plan.monthly_price;
                 const saving = semesterSavingPercent(plan, payee?.semesterMonths || 4);
                 const isCurrent = plan.id === currentPlanId;
@@ -168,7 +168,7 @@ function PlanPickerModal({ mode = "browse", status, onClose, onChanged }) {
                     </div>
 
                     <div className="mm-pl-price">
-                      <strong>{isFree ? "Free" : formatUGX(price)}</strong>
+                      <strong>{isFree ? "Free" : <PriceTag usd={price} />}</strong>
                       {!isFree && <span>{period === "semester" ? "per semester" : "per month"}</span>}
                     </div>
 

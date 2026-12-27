@@ -11,6 +11,12 @@ import {
   BarChart3,
   Tag,
   Share2,
+  Store,
+  BriefcaseBusiness,
+  Star,
+  Flag,
+  Wallet,
+  Settings,
 } from "lucide-react";
 
 // The menu groups, in order. The first group has no heading.
@@ -20,6 +26,39 @@ export const GROUPS = [
   { id: "grow", title: "Grow" },
   { id: "account", title: "Account" },
 ];
+
+// The admin menu uses the same pieces with its own groups.
+export const ADMIN_GROUPS = [
+  { id: "main", title: "" },
+  { id: "marketplace", title: "Marketplace" },
+  { id: "trust", title: "Trust" },
+  { id: "setup", title: "Setup" },
+];
+
+export function buildAdminNav({ unread }) {
+  return [
+    { key: "home", group: "main", to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard, keywords: "home overview" },
+    { key: "orders", group: "main", to: "/admin/orders", label: "Orders", icon: ShoppingCart, keywords: "purchases customers" },
+    { key: "messages", group: "main", to: "/admin/messages", label: "Messages", icon: MessageSquare, badge: unread, keywords: "chat inbox" },
+    { key: "vendors", group: "marketplace", to: "/admin/vendors", label: "Vendors", icon: Store, keywords: "stores sellers approve" },
+    { key: "products", group: "marketplace", to: "/admin/products", label: "Products", icon: Package, keywords: "items listings" },
+    { key: "services", group: "marketplace", to: "/admin/services", label: "Services", icon: BriefcaseBusiness, keywords: "providers" },
+    { key: "events", group: "marketplace", to: "/admin/events", label: "Events", icon: CalendarDays, keywords: "adverts upcoming" },
+    { key: "reports", group: "trust", to: "/admin/reports", label: "Reports", icon: BarChart3, keywords: "analytics statistics" },
+    { key: "complaints", group: "trust", to: "/admin/complaints", label: "Complaints", icon: Flag, keywords: "issues disputes" },
+    { key: "reviews", group: "trust", to: "/admin/reviews", label: "Reviews", icon: Star, keywords: "ratings feedback" },
+    { key: "categories", group: "setup", to: "/admin/categories", label: "Categories", icon: Tag, keywords: "organise browse" },
+    { key: "plans", group: "setup", to: "/admin/plans", label: "Plans & payments", icon: Wallet, keywords: "subscriptions prices approve money exchange rate payee ai" },
+    { key: "settings", group: "setup", to: "/admin/settings", label: "Settings", icon: Settings, keywords: "limits platform" },
+  ];
+}
+
+export function buildAdminActions() {
+  return [
+    { key: "review-payments", label: "Review payments", icon: Wallet, to: "/admin/plans" },
+    { key: "add-category", label: "Add a category", icon: Tag, to: "/admin/categories?new=1" },
+  ];
+}
 
 // ONE definition of the dashboard menu. The desktop rail, the phone dock,
 // the launcher and the jump bar are all built from this list.

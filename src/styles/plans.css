@@ -90,7 +90,7 @@
 .mm-pl-tagline { color: var(--pl-muted); font-size: 14px; line-height: 1.5; min-height: 42px; }
 .mm-pl-price { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .mm-pl-price strong { font-family: var(--pl-heading); font-size: 30px; font-weight: 800; line-height: 1.1; }
-.mm-pl-price span { color: var(--pl-muted); font-size: 14px; }
+.mm-pl-price > span { color: var(--pl-muted); font-size: 14px; }
 .mm-pl-saving { align-self: flex-start; font-size: 12px; font-weight: 800; color: var(--pl-green); background: var(--pl-green-soft); border-radius: 999px; padding: 5px 10px; }
 .mm-pl-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; flex: 1; align-content: start; }
 .mm-pl-list li { display: flex; gap: 10px; font-size: 14px; line-height: 1.45; }
@@ -205,3 +205,12 @@
   .mm-pl-tour__tip h3 { font-size: 21px; }
   .mm-pl-tour__tip p { font-size: 16px; }
 }
+
+/* ---------- price: dollars big, shillings in miniature ---------- */
+.mm-price { display: inline-flex; flex-direction: column; line-height: 1.15; }
+.mm-price__usd { font-weight: 800; }
+.mm-price__usd small { font-size: 0.62em; font-weight: 700; color: var(--color-muted, #6b6676); margin-left: 1px; }
+.mm-price .mm-price__ugx, .mm-pl-summary .total .mm-price .mm-price__ugx { margin-top: 2px; font-family: var(--pl-body, inherit); font-size: 0.68rem !important; font-weight: 600 !important; letter-spacing: 0.01em; color: var(--color-muted, #6b6676) !important; white-space: nowrap; }
+.mm-price__ugx i { font-style: normal; opacity: 0.75; }
+.mm-pl-fxnote { margin: 8px 0 0; font-size: 0.72rem; line-height: 1.45; color: var(--color-muted, #6b6676); }
+.mm-pl-fxnote a { color: inherit; text-decoration: underline; }

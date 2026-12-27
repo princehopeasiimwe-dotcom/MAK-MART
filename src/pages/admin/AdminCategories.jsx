@@ -5,6 +5,7 @@ import ProductService from "../../services/ProductService";
 import Modal from "../../components/common/modal";
 import CategoryForm from "../../components/admin/CategoryForm";
 import { flattenTree } from "../../lib/categoryTree";
+import useOpenOnNew from "../../hooks/useOpenOnNew";
 
 function AdminCategories() {
   const [categories, setCategories] = useState([]);
@@ -38,6 +39,8 @@ function AdminCategories() {
     setNewParentId(parentId);
     setModalOpen(true);
   };
+
+  useOpenOnNew(() => handleAdd());
 
   const handleEdit = (category) => {
     setSelectedCategory(category);

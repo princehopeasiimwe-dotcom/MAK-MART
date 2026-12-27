@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown, LayoutGrid, LogOut, Plus, Store } from "lucide-react";
-import { GROUPS, readRecent, rememberRecent } from "./navConfig";
+import { GROUPS as DEFAULT_GROUPS, readRecent, rememberRecent } from "./navConfig";
 import CommandPalette from "./CommandPalette";
 import Launcher from "./Launcher";
 import "../../styles/dashnav.css";
@@ -30,6 +30,8 @@ function DashboardNav({
   actions,
   brandName,
   roleLabel,
+  groups = DEFAULT_GROUPS,
+  BrandIcon = Store,
   planSlot,
   canChangePlan,
   aiOn,
@@ -126,7 +128,7 @@ function DashboardNav({
       {/* ---------- desktop rail ---------- */}
       <aside className="dn-rail" aria-label="Dashboard menu">
         <div className="dn-rail__brand">
-          <span className="dn-logo"><Store size={20} /></span>
+          <span className="dn-logo"><BrandIcon size={20} /></span>
           <div>
             <b>{brandName}</b>
             <small>{roleLabel}</small>
@@ -156,7 +158,7 @@ function DashboardNav({
         )}
 
         <nav className="dn-rail__nav">
-          {GROUPS.map((group) => {
+          {groups.map((group) => {
             const list = items.filter((item) => item.group === group.id);
             if (!list.length) return null;
             return (
@@ -237,6 +239,7 @@ function DashboardNav({
 
       {launcherOpen && (
         <Launcher
+          groups={groups}
           pages={items}
           actions={actions}
           recent={recent}

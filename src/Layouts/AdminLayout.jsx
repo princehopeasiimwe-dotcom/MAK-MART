@@ -1,29 +1,23 @@
-import { Outlet, NavLink, Link, useNavigate } from "react-router-dom";
-import {
-  Wallet,
-  LayoutDashboard,
-  Store,
-  Package,
-  CalendarDays,
-  BriefcaseBusiness,
-  ShoppingCart,
-  BarChart3,
-  ShieldCheck,
-  Settings,
-  Tag,
-  LogOut,
-  Star,
-  MessageSquare,
-  Flag,
-} from "lucide-react";
+import { useMemo, useState } from "react";
+import { Outlet, useNavigate } from "react-router-dom";
+import { ShieldCheck } from "lucide-react";
 import useAuth from "../hooks/useAuth";
 import useUnreadMessages from "../hooks/useUnreadMessages";
 import NotificationBell from "../components/common/NotificationBell";
+import DashboardNav from "../components/dashboard/DashboardNav";
+import DashboardTopbar from "../components/dashboard/DashboardTopbar";
+import { ADMIN_GROUPS, buildAdminNav, buildAdminActions } from "../components/dashboard/navConfig";
 
+// Admins get the same navigation as sellers: the menu rail on desktop, the dock,
+// Create button and menu sheet on phones, and the Ctrl K jump bar.
 function AdminLayout() {
   const { signOut, user } = useAuth();
   const unread = useUnreadMessages(user?.id);
   const navigate = useNavigate();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  const items = useMemo(() => buildAdminNav({ unread }), [unread]);
+  const actions = useMemo(() => buildAdminActions(), []);
 
   const handleSignOut = async () => {
     await signOut();
@@ -31,105 +25,35 @@ function AdminLayout() {
   };
 
   return (
-    <div className="dashboard-layout admin-layout">
-      <aside className="dashboard-sidebar">
-        <div className="dashboard-brand">
-          <ShieldCheck size={25} />
-          <span>MAK MARTAdmin</span>
-        </div>
-
-        <div className="dashboard-store">
-          <small>ADMINISTRATION</small>
-          <strong>Control Centre</strong>
-        </div>
-
-        <nav className="dashboard-nav">
-          <NavLink to="/admin/dashboard">
-            <LayoutDashboard size={19} />
-            Dashboard
-          </NavLink>
-
-          <NavLink to="/admin/vendors">
-            <Store size={19} />
-            Vendors
-          </NavLink>
-
-          <NavLink to="/admin/products">
-            <Package size={19} />
-            Products
-          </NavLink>
-
-          <NavLink to="/admin/events">
-            <CalendarDays size={19} />
-            Events
-          </NavLink>
-
-          <NavLink to="/admin/services">
-            <BriefcaseBusiness size={19} />
-            Services
-          </NavLink>
-
-          <NavLink to="/admin/orders">
-            <ShoppingCart size={19} />
-            Orders
-          </NavLink>
-
-          <NavLink to="/admin/reports">
-            <BarChart3 size={19} />
-            Reports
-          </NavLink>
-          
-          <NavLink to="/admin/messages">
-            <MessageSquare size={19} />
-            Messages
-            {unread > 0 && <span className="nav-badge" aria-label={`${unread} unread`}>{unread}</span>}
-          </NavLink>
-
-          <NavLink to="/admin/complaints">
-            <Flag size={19} />
-            Complaints
-          </NavLink>
-
-          <NavLink to="/admin/reviews">
-            <Star size={19} />
-            Reviews
-          </NavLink>
-
-          <NavLink to="/admin/categories">
-            <Tag size={19} />
-            Categories
-          </NavLink>
-          
-          <NavLink to="/admin/plans">
-            <Wallet size={19} />
-            Plans & payments
-          </NavLink>
-
-          <NavLink to="/admin/settings">
-            <Settings size={19} />
-            Settings
-          </NavLink>
-        </nav>
-
-        <Link to="/" className="dashboard-sidebar__signout dashboard-sidebar__home">
-          <Store size={18} />
-          View marketplace
-        </Link>
-
-        <button
-          type="button"
-          className="dashboard-sidebar__signout"
-          onClick={handleSignOut}
-        >
-          <LogOut size={18} />
-          Sign out
-        </button>
-      </aside>
+    <div className="dashboard-layout dn-layout admin-layout">
+      <DashboardNav
+        items={items}
+        actions={actions}
+        groups={ADMIN_GROUPS}
+        BrandIcon={ShieldCheck}
+        brandName="MAK MART Admin"
+        roleLabel="CONTROL CENTRE"
+        canChangePlan={false}
+        aiOn={false}
+        dockSecondKey="orders"
+        paletteOpen={paletteOpen}
+        setPaletteOpen={setPaletteOpen}
+        onOpenPlans={() => {}}
+        onShare={() => {}}
+        onSignOut={handleSignOut}
+      />
 
       <main className="dashboard-main">
-        <div className="dashboard-topbar">
+        <DashboardTopbar
+          brandName="MAK MART Admin"
+          roleLabel="CONTROL CENTRE"
+          BrandIcon={ShieldCheck}
+          aiOn={false}
+          placeholder="Jump to anything: vendors, payments, settings…"
+          onOpenPalette={() => setPaletteOpen(true)}
+        >
           <NotificationBell />
-        </div>
+        </DashboardTopbar>
 
         <Outlet />
       </main>

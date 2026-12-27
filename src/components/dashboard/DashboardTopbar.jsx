@@ -5,11 +5,11 @@ const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigat
 
 // Top of the dashboard. Phone: your store name, search, plan and alerts.
 // Desktop: the jump bar, Ask AI and alerts (the plan lives in the left menu).
-function DashboardTopbar({ brandName, roleLabel, aiOn, onOpenPalette, children }) {
+function DashboardTopbar({ brandName, roleLabel, aiOn, onOpenPalette, BrandIcon = Store, placeholder = "Jump to anything: orders, products, insights…", children }) {
   return (
     <header className="dn-topbar">
       <div className="dn-topbar__brand">
-        <span className="dn-logo"><Store size={18} /></span>
+        <span className="dn-logo"><BrandIcon size={18} /></span>
         <div>
           <b>{brandName}</b>
           <small>{roleLabel}</small>
@@ -18,7 +18,7 @@ function DashboardTopbar({ brandName, roleLabel, aiOn, onOpenPalette, children }
 
       <button type="button" className="dn-jump" onClick={onOpenPalette} aria-label="Jump to a page or action">
         <Search size={18} aria-hidden="true" />
-        <span>Jump to anything: orders, products, insights…</span>
+        <span>{placeholder}</span>
         <kbd>{isMac ? "⌘ K" : "Ctrl K"}</kbd>
       </button>
 

@@ -58,6 +58,31 @@ const SubscriptionService = {
     };
   },
 
+  // Exchange-rate numbers the admin controls (used when the live rate can't be fetched)
+  async getFxSettings() {
+    const keys = ["fx_fallback_ugx_per_usd", "fx_min_ugx_per_usd", "fx_max_ugx_per_usd"];
+    const { data, error } = await supabase.from("platform_settings").select("key, value").in("key", keys);
+    if (error) throw error;
+    const map = Object.fromEntries((data || []).map((row) => [row.key, row.value || ""]));
+    return {
+      fallback: map.fx_fallback_ugx_per_usd || "4300",
+      min: map.fx_min_ugx_per_usd || "3000",
+      max: map.fx_max_ugx_per_usd || "6500",
+    };
+  },
+
+  async saveFxSettings({ fallback, min, max }) {
+    const rows = [
+      { key: "fx_fallback_ugx_per_usd", value: String(fallback).trim() },
+      { key: "fx_min_ugx_per_usd", value: String(min).trim() },
+      { key: "fx_max_ugx_per_usd", value: String(max).trim() },
+    ];
+    const { error } = await supabase
+      .from("platform_settings")
+      .upsert(rows.map((row) => ({ ...row, updated_at: new Date().toISOString() })));
+    if (error) throw error;
+  },
+
   async savePayee({ name, number, method, semesterMonths }) {
     const rows = [
       { key: "payee_name", value: name.trim() },
@@ -71,12 +96,13 @@ const SubscriptionService = {
     if (error) throw error;
   },
 
-  async submitPayment({ planId, period, phone, transactionRef }) {
+  async submitPayment({ planId, period, phone, transactionRef, fxRate }) {
     const { data, error } = await supabase.rpc("submit_payment_request", {
       p_plan: planId,
       p_period: period,
       p_phone: phone,
       p_ref: transactionRef,
+      p_fx_rate: Number.isFinite(Number(fxRate)) ? Number(fxRate) : null,
     });
     if (error) throw error;
     return data;
