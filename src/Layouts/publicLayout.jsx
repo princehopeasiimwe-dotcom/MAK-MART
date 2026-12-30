@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { Suspense, useEffect } from "react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
@@ -7,18 +7,14 @@ import { trackVisit } from "../lib/analytics";
 import { warmUp } from "../lib/prefetch";
 
 function PublicLayout() {
-  const { pathname } = useLocation();
-
   // Count this visitor once per browser session.
   useEffect(() => {
     trackVisit();
     warmUp();
   }, []);
 
-  // Start every page at the top when navigating.
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+  // Scrolling to the top on new pages, and back to where you were on Back,
+  // is handled by <ScrollManager /> in App.jsx.
 
   return (
     <div className="public-layout mm-shell">
