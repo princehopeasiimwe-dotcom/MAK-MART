@@ -8,6 +8,7 @@ import "./styles/global.css";
 import "./styles/responsive.css";
 import "./styles/campus.css";
 import "./styles/dashnav.css";
+import "./styles/smooth.css";
 
 import App from "./App";
 import { installLocalErrorCapture } from "./lib/logger";
