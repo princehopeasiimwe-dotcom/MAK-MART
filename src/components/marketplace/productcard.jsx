@@ -80,6 +80,7 @@ function ProductCard({ product }) {
               src={image}
               alt={product?.name || "Product"}
               loading="lazy"
+              decoding="async"
               onError={() => setImageFailed(true)}
             />
           ) : (
