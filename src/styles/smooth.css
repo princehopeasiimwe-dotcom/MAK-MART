@@ -1,0 +1,29 @@
+/* Smoother scrolling and snappier taps on phones (pack 53).
+   Loaded last, so it overrides the older rules without editing them. */
+
+/* The old "scroll-behavior: smooth" made every jump (back button, scroll to
+   top) glide slowly and fight the scroll memory. Jumps are instant now. */
+html { scroll-behavior: auto; }
+
+/* Removes the 300ms wait and the double-tap zoom on buttons and links,
+   and the grey flash when tapping. */
+a, button, summary, label, select, [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Every page and section used to fade up when it appeared. On phones that
+   re-ran on every page change and every Back, which looks like a flicker and
+   costs a repaint of the whole screen. Keep it on bigger screens only. */
+@media (max-width: 900px) {
+  .page, .section, .hero { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page, .section, .hero { animation: none; }
+}
+
+/* Touch screens have no real hover, so cards used to stay "lifted" after a
+   tap and re-ran the shadow. Only lift them for a mouse. */
+@media (hover: none) {
+  .mm-card:hover { transform: none; box-shadow: none; }
+}
