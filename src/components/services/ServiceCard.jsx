@@ -54,6 +54,7 @@ function ServiceCard({ service }) {
             src={image}
             alt={businessName}
             loading="lazy"
+            decoding="async"
           />
         ) : (
           <div className="service-card__placeholder">
