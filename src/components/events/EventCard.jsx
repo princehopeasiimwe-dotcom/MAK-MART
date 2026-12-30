@@ -32,6 +32,7 @@ function EventCard({ event }) {
             src={eventImage}
             alt={eventTitle}
             loading="lazy"
+            decoding="async"
           />
         ) : (
           <div className="event-card__placeholder">
