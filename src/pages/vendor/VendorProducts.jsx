@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import SettingsService from "../../services/settingsService";
+import SubscriptionService from "../../services/subscriptionService";
 import useAuth from "../../hooks/useAuth";
 import useProducts from "../../hooks/useProducts";
 import useOpenOnNew from "../../hooks/useOpenOnNew";
@@ -33,15 +34,26 @@ function VendorProducts() {
     useState(null);
 
   const [limit, setLimit] = useState(0);
+  const [planName, setPlanName] = useState("");
   const [lowStockAt, setLowStockAt] = useState(3);
 
+  // The limit comes from the account's plan (same number the database enforces).
+  // If that can't be read, fall back to the old single platform number.
   useEffect(() => {
-    SettingsService.getSetting("max_products_per_vendor")
-      .then((value) => {
-        const n = parseInt(value, 10);
-        setLimit(Number.isFinite(n) && n > 0 ? n : value === "" ? 4 : 0);
+    SubscriptionService.getMyLimits()
+      .then((limits) => {
+        const n = parseInt(limits?.products, 10);
+        setLimit(Number.isFinite(n) && n > 0 ? n : 0);
+        setPlanName(limits?.plan_name || "");
       })
-      .catch(() => setLimit(0));
+      .catch(() =>
+        SettingsService.getSetting("max_products_per_vendor")
+          .then((value) => {
+            const n = parseInt(value, 10);
+            setLimit(Number.isFinite(n) && n > 0 ? n : value === "" ? 4 : 0);
+          })
+          .catch(() => setLimit(0))
+      );
   }, []);
 
   useEffect(() => {
@@ -128,6 +140,7 @@ function VendorProducts() {
         onDelete={handleDelete}
         onSwitch={setSwitching}
         limit={limit}
+        planName={planName}
         lowStockAt={lowStockAt}
         onRestock={handleRestock}
       />
