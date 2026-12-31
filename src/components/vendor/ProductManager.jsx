@@ -11,6 +11,7 @@ function ProductManagement({
   onDelete,
   onSwitch,
   limit = 0,
+  planName = "",
   lowStockAt = 3,
   onRestock,
 }) {
@@ -59,8 +60,8 @@ function ProductManagement({
       {limit > 0 && (
         <p className={`product-limit ${atLimit ? "is-full" : ""}`}>
           {atLimit
-            ? `You've used all ${limit} product slots. Delete a product to add a different one.`
-            : `${products.length} of ${limit} products used.`}
+            ? `You've used all ${limit} product slots${planName ? ` on the ${planName} plan` : ""}. Delete a product to add a different one, or upgrade your plan for more.`
+            : `${products.length} of ${limit} products used${planName ? ` on the ${planName} plan` : ""}.`}
         </p>
       )}
 
