@@ -256,7 +256,7 @@ function PlanEditor({ plan, onSaved, onError }) {
         <label className="wide">Tagline<input value={form.tagline} onChange={(e) => set("tagline", e.target.value)} /></label>
         <label>Price per month (US $)<input inputMode="decimal" value={form.monthly_price} onChange={(e) => set("monthly_price", e.target.value)} /><UgxHint usd={form.monthly_price} /></label>
         <label>Price per semester (US $)<input inputMode="decimal" value={form.semester_price} onChange={(e) => set("semester_price", e.target.value)} /><UgxHint usd={form.semester_price} /></label>
-        <label>Products limit<input inputMode="numeric" value={form.products_limit} onChange={(e) => set("products_limit", e.target.value)} placeholder="default" /></label>
+        <label>Products limit (0 = no limit)<input inputMode="numeric" value={form.products_limit} onChange={(e) => set("products_limit", e.target.value)} placeholder="default" /></label>
         <label>Services limit<input inputMode="numeric" value={form.services_limit} onChange={(e) => set("services_limit", e.target.value)} placeholder="default" /></label>
         <label>Upcoming events limit<input inputMode="numeric" value={form.events_limit} onChange={(e) => set("events_limit", e.target.value)} placeholder="default" /></label>
         <label>Insights days (blank = full history)<input inputMode="numeric" value={form.analytics_days} onChange={(e) => set("analytics_days", e.target.value)} /></label>
