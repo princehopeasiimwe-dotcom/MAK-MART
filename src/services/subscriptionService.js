@@ -42,6 +42,14 @@ const SubscriptionService = {
     return data;
   },
 
+  // What this account may list right now: {plan_id, plan_name, products, services, events}.
+  // 0 means no limit. Same numbers the database enforces.
+  async getMyLimits() {
+    const { data, error } = await supabase.rpc("my_plan_limits");
+    if (error) throw error;
+    return data;
+  },
+
   async getPayee() {
     const keys = ["payee_name", "payee_number", "payee_method", "semester_months"];
     const { data, error } = await supabase
