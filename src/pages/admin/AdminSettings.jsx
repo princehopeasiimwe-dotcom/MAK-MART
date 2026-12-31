@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import SettingsService from "../../services/settingsService";
+import PlanLimitsPanel from "../../components/admin/PlanLimitsPanel";
 
 function AdminSettings() {
   const [groupLink, setGroupLink] = useState("");
@@ -78,6 +79,8 @@ function AdminSettings() {
         </div>
       </div>
 
+      <PlanLimitsPanel />
+
       {loading ? (
         <p>Loading settings...</p>
       ) : (
@@ -106,7 +109,7 @@ function AdminSettings() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="max-products">Products each vendor may list</label>
+            <label htmlFor="max-products">Products when a plan has no number set (fallback)</label>
             <input
               id="max-products"
               type="number"
@@ -115,8 +118,8 @@ function AdminSettings() {
               onChange={(event) => setMaxProducts(event.target.value)}
             />
             <p className="field-hint">
-              Default 4. Enter 0 for no limit. Vendors already above the limit keep their products
-              but can't add more until they're under it.
+              Only used for a plan whose product box above is empty. Set the real numbers per plan in the
+              box at the top. Enter 0 for no limit.
             </p>
           </div>
 
