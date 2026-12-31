@@ -8,6 +8,7 @@ function ImageUploadField({
   value,
   onChange,
   label = "Image",
+  shape = "free", // "square" = resized to a neat 800 x 800 square (products, services)
 }) {
   const { user } = useAuth();
   const inputRef = useRef(null);
@@ -23,7 +24,7 @@ function ImageUploadField({
     setUploading(true);
 
     try {
-      const url = await uploadImage(bucket, file, user?.id);
+      const url = await uploadImage(bucket, file, user?.id, { shape });
       onChange(url);
     } catch (err) {
       setError(
@@ -82,6 +83,10 @@ function ImageUploadField({
         onChange={handleFileSelect}
         style={{ display: "none" }}
       />
+
+      {shape === "square" && !value && (
+        <p className="field-hint">The photo is resized to a neat square automatically. Nothing gets cut off.</p>
+      )}
 
       {error && <p className="form-error">{error}</p>}
     </div>
