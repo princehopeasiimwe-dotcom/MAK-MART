@@ -106,6 +106,7 @@ function ServiceForm({
 
       <ImageUploadField
         bucket="vendor-images"
+        shape="square"
         label="Service photo (optional)"
         value={form.image_url}
         onChange={(url) => setForm((f) => ({ ...f, image_url: url }))}
