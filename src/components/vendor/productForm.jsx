@@ -320,6 +320,7 @@ function ProductForm({
 
       <ImageUploadField
         bucket="product-images"
+        shape="square"
         label="Product photo"
         value={form.image_url}
         onChange={(url) =>
