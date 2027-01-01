@@ -272,7 +272,7 @@ function Products() {
             {promos.length > 0 && (
               <ProductRow
                 variant="promo"
-                eyebrow="Black November deals"
+                eyebrow="Special deals"
                 title="🔥 Promotions"
                 to="/marketplace/products?promo=1"
                 products={promos.slice(0, ROW_LIMIT)}
