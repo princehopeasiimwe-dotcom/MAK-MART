@@ -1,18 +1,13 @@
+import "../../styles/pack54.css";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, Heart, MapPin, ShoppingBag, Store } from "lucide-react";
+import { BadgeCheck, Heart, ShoppingBag, ShoppingCart } from "lucide-react";
 import { formatCurrency } from "../../utils/currency";
 import { useCart } from "../../hooks/useCart";
 import useWishlist from "../../hooks/useWishlist";
 import useRatings from "../../hooks/useRatings";
 import { StarRating } from "../common/Stars";
 import { isOnPromo, discountPercent } from "../../lib/promo";
-
-function isNew(dateString) {
-  if (!dateString) return false;
-  const age = Date.now() - new Date(dateString).getTime();
-  return age >= 0 && age < 7 * 24 * 60 * 60 * 1000;
-}
 
 function ProductCard({ product }) {
   const { addToCart } = useCart();
@@ -22,16 +17,12 @@ function ProductCard({ product }) {
   const [added, setAdded] = useState(false);
 
   const productId = product?.id;
-  const link = productId
-    ? `/marketplace/products/${productId}`
-    : "/marketplace/products";
+  const link = productId ? `/marketplace/products/${productId}` : "/marketplace/products";
 
   const image = product?.image_url || product?.image || "";
   const vendor = product?.vendors || product?.vendor;
-  const vendorName =
-    vendor?.business_name || product?.vendor_name || "MAK MART Vendor";
-  const location = product?.location || vendor?.location;
-  const categoryName = product?.categories?.name;
+  const vendorName = vendor?.business_name || product?.vendor_name || "MAK MART Vendor";
+  const location = product?.location || vendor?.location || "Makerere";
 
   const stock = product?.stock_quantity;
   const soldOut = product?.is_available === false || stock === 0;
@@ -39,22 +30,10 @@ function ProductCard({ product }) {
 
   const onPromo = !soldOut && isOnPromo(product);
   const off = onPromo ? discountPercent(product) : 0;
-
-  const badge = soldOut
-    ? "Sold out"
-    : onPromo
-    ? `-${off}%`
-    : product?.is_featured
-    ? (
-        <>
-          <span className="mm-card__badge-extra">Student </span>favourite
-        </>
-      )
-    : isNew(product?.created_at)
-    ? "New"
-    : null;
-
   const saved = productId ? has(productId) : false;
+
+  const rating = productStats.get(productId)?.rating_avg ?? vendorStats.get(product?.vendor_id)?.rating_avg;
+  const ratingCount = productStats.get(productId)?.rating_count ?? vendorStats.get(product?.vendor_id)?.rating_count;
 
   const handleAdd = (event) => {
     event.preventDefault();
@@ -72,9 +51,9 @@ function ProductCard({ product }) {
   };
 
   return (
-    <article className="mm-card">
-      <div className="mm-card__media">
-        <Link to={link} className="mm-card__imagelink" aria-label={product?.name}>
+    <article className="mm-card mm-c2">
+      <div className="mm-c2__media">
+        <Link to={link} className="mm-c2__imagelink" aria-label={product?.name}>
           {image && !imageFailed ? (
             <img
               src={image}
@@ -84,90 +63,78 @@ function ProductCard({ product }) {
               onError={() => setImageFailed(true)}
             />
           ) : (
-            <span className="mm-card__noimage" aria-hidden="true">
+            <span className="mm-c2__noimage" aria-hidden="true">
               <ShoppingBag size={34} />
             </span>
           )}
         </Link>
 
-        {badge && (
-          <span className={`mm-card__badge ${onPromo ? "mm-card__badge--promo" : ""}`}>
-            {badge}
-          </span>
-        )}
+        {soldOut ? (
+          <span className="mm-c2__badge mm-c2__badge--out">Sold out</span>
+        ) : onPromo && off > 0 ? (
+          <span className="mm-c2__badge">-{off}%</span>
+        ) : null}
 
         <button
           type="button"
-          className={`mm-card__heart ${saved ? "is-saved" : ""}`}
+          className={`mm-c2__heart ${saved ? "is-saved" : ""}`}
           onClick={handleSave}
           aria-label={saved ? "Remove from saved" : "Save this item"}
           aria-pressed={saved}
         >
           <Heart size={20} fill={saved ? "currentColor" : "none"} />
         </button>
-
-        {!soldOut && (
-          <button
-            type="button"
-            className="mm-card__cart"
-            onClick={handleAdd}
-            aria-label="Add to cart"
-          >
-            {added ? "Added" : <ShoppingBag size={18} />}
-          </button>
-        )}
       </div>
 
-      <div className="mm-card__body">
-        <div className="mm-card__meta">
-          <span>{categoryName || "Marketplace"}</span>
-        </div>
-
-        <Link to={link} className="mm-card__title">
-          <h3>{product?.name || "Unnamed product"}</h3>
-        </Link>
-
-        <div className="mm-card__rating">
-          <StarRating
-            value={productStats.get(productId)?.rating_avg ?? vendorStats.get(product?.vendor_id)?.rating_avg}
-            count={productStats.get(productId)?.rating_count ?? vendorStats.get(product?.vendor_id)?.rating_count}
-            size={14}
-          />
-        </div>
-
-        <div className="mm-card__pricebox">
-          {onPromo ? (
-            <s className="mm-card__oldprice" aria-label="Old price">
+      <div className="mm-c2__body">
+        <p className="mm-c2__pricerow">
+          <span className={`mm-c2__price ${onPromo ? "is-promo" : ""}`}>
+            {formatCurrency(product?.price || 0)}
+          </span>
+          {onPromo && product?.compare_at_price ? (
+            <s className="mm-c2__old" aria-label="Old price">
               {formatCurrency(product.compare_at_price)}
             </s>
-          ) : (
-            <span className="mm-card__oldprice mm-card__oldprice--blank" aria-hidden="true">&nbsp;</span>
-          )}
-          <p className={`mm-card__price ${onPromo ? "mm-card__price--promo" : ""}`}>
-            {formatCurrency(product?.price || 0)}
-          </p>
-        </div>
-
-        <p className="mm-card__vendor">
-          <Store size={16} aria-hidden="true" />
-          <span>{vendorName}</span>
-          {vendor?.is_verified && (
-            <BadgeCheck size={16} className="mm-card__verified" aria-label="Verified vendor" />
-          )}
+          ) : null}
         </p>
 
-        <div className="mm-card__foot">
-          <span className="mm-card__where">
-            <MapPin size={15} aria-hidden="true" />
-            {location || "Makerere"}
-          </span>
-          <span
-            className={`mm-card__stock ${
-              soldOut ? "is-out" : lowStock ? "is-low" : ""
-            }`}
-          >
-            {soldOut ? "Out of stock" : lowStock ? `Only ${stock} left` : "In stock"}
-          </span>
+        <Link to={link} className="mm-c2__title">
+          {product?.name || "Unnamed product"}
+        </Link>
+
+        <p className="mm-c2__sub">
+          <span className="mm-c2__shop">{vendorName}</span>
+          {vendor?.is_verified && (
+            <BadgeCheck size={14} className="mm-c2__verified" aria-label="Verified vendor" />
+          )}
+          <span className="mm-c2__dot" aria-hidden="true">·</span>
+          <span className="mm-c2__place">{location}</span>
+        </p>
+
+        <div className="mm-c2__meta">
+          {rating ? <StarRating value={rating} count={ratingCount} size={13} /> : <span />}
+          {lowStock && <span className="mm-c2__low">Only {stock} left</span>}
+        </div>
+
+        <div className="mm-c2__actions">
+          {soldOut ? (
+            <span className="mm-c2__soldout">Out of stock</span>
+          ) : (
+            <>
+              <button
+                type="button"
+                className={`mm-c2__add ${added ? "is-added" : ""}`}
+                onClick={handleAdd}
+                aria-label="Add to cart"
+              >
+                <ShoppingCart size={18} aria-hidden="true" />
+                <span>{added ? "Added" : "Add"}</span>
+              </button>
+              <Link to={`${link}?order=1`} className="mm-c2__order">
+                Order
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </article>
