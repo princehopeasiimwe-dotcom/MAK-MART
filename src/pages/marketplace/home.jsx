@@ -8,6 +8,7 @@ import CategoryChips from "../../components/home/CategoryChips";
 import ServicePreview from "../../components/home/ServicesPreview";
 import VendorCTA from "../../components/home/VendorCTA";
 import EventsCarousel from "../../components/home/EventsCarousel";
+import HomeTiles from "../../components/home/HomeTiles";
 import SponsorsRibbon from "../../components/home/SponsorsRibbon";
 import { isOnPromo, sortPromos } from "../../lib/promo";
 
@@ -28,9 +29,17 @@ function Home() {
 
   // products on promotion come first on the home page
   const promos = useMemo(
-    () => sortPromos(allProducts.filter(isOnPromo)).slice(0, 4),
+    () => sortPromos(allProducts.filter(isOnPromo)).slice(0, 8),
     [allProducts]
   );
+
+  // newest items in the last 2 weeks (or just the newest few)
+  const fresh = useMemo(() => {
+    const sorted = [...allProducts].sort(
+      (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
+    );
+    return sorted.slice(0, 8);
+  }, [allProducts]);
 
   // "Campus favourites" = featured products; if none are featured yet,
   // fall back to the newest products so the section is never empty.
@@ -53,15 +62,15 @@ function Home() {
 
       <CategoryChips categories={categories} />
 
-      {promos.length > 0 && (
-        <ProductSection
-          title="🔥 Promotions"
-          subtitle="BLACK NOVEMBER DEALS"
-          products={promos}
-          loading={false}
-          viewAllTo="/marketplace/products?promo=1"
-        />
-      )}
+      <HomeTiles
+        title="Deals this week"
+        subtitle="SPECIAL DEALS"
+        products={promos}
+        dark
+        viewAllTo="/marketplace/products?promo=1"
+      />
+
+      <HomeTiles title="New this week" subtitle="JUST ADDED" products={fresh} />
 
       <ProductSection
         title="Campus favourites"
