@@ -64,17 +64,15 @@ function Home() {
 
       <HomeTiles
         title="Deals this week"
-        subtitle="SPECIAL DEALS"
         products={promos}
         dark
         viewAllTo="/marketplace/products?promo=1"
       />
 
-      <HomeTiles title="New this week" subtitle="JUST ADDED" products={fresh} />
+      <HomeTiles title="New this week" products={fresh} />
 
       <ProductSection
         title="Campus favourites"
-        subtitle="TRENDING ON MAK MART"
         products={favourites}
         loading={featuredLoading || allLoading}
       />
@@ -84,7 +82,6 @@ function Home() {
       {recommended.length > 0 && (
         <ProductSection
           title="Recommended for you"
-          subtitle="PICKED FOR YOU"
           products={recommended}
           loading={false}
         />
