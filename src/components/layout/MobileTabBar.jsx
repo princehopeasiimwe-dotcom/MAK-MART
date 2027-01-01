@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Home, LayoutGrid, ShoppingBag, User, Wrench } from "lucide-react";
+import { Home, LayoutGrid, ShoppingCart, User, Wrench } from "lucide-react";
 import { useCart } from "../../hooks/useCart";
 
 // Fixed bottom navigation, phones only (hidden on wider screens by CSS).
@@ -10,7 +10,7 @@ function MobileTabBar() {
     { to: "/", label: "Home", icon: Home, end: true },
     { to: "/marketplace/products", label: "Market", icon: LayoutGrid },
     { to: "/services", label: "Services", icon: Wrench },
-    { to: "/cart", label: "Cart", icon: ShoppingBag, badge: cartCount },
+    { to: "/cart", label: "Cart", icon: ShoppingCart, badge: cartCount },
     { to: "/account", label: "Account", icon: User },
   ];
 
