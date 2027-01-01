@@ -182,3 +182,13 @@ div.product-grid.product-grid { grid-template-columns: repeat(2, minmax(0, 1fr))
 @media (min-width: 1000px) { div.product-grid.product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1300px) { div.product-grid.product-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 div.product-grid > .mm-c2 { height: 100%; }
+
+/* home page on phones: no top menu row (the bottom bar does that job) */
+@media (max-width: 899px) { .mm-nav.mm-nav--home { display: none; } }
+/* category row without a heading sits close to the banner */
+.mm-section--chips { padding-block: 14px 4px; }
+@media (max-width: 899px) {
+  .mm-home .mm-chip { flex-basis: 64px; gap: 6px; }
+  .mm-home .mm-chip__circle { width: 58px; height: 58px; }
+  .mm-home .mm-chip__name { font-size: 12px; }
+}
