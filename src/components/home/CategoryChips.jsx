@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import {
   Armchair,
-  ArrowRight,
   BookOpen,
   LayoutGrid,
   Package,
@@ -35,17 +34,7 @@ function CategoryChips({ categories = [] }) {
   if (!categories.length) return null;
 
   return (
-    <section className="mm-section mm-container">
-      <div className="mm-section__head">
-        <div>
-          <h2>Shop by category</h2>
-        </div>
-
-        <Link to="/marketplace/products" className="mm-viewall">
-          View all <ArrowRight size={18} />
-        </Link>
-      </div>
-
+    <section className="mm-section mm-section--chips mm-container" aria-label="Categories">
       <div className="mm-chips">
         {categories.map((category) => {
           const { icon: Icon, tone } = styleFor(category.name);
