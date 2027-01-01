@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   useNavigate,
   useParams,
+  useSearchParams,
 } from "react-router-dom";
 import {
   ArrowLeft,
@@ -31,6 +32,7 @@ import ReportButton from "../../components/common/ReportButton";
 function ProductDetails() {
   const { productId } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const { getProduct, loading, error } =
     useProducts({ autoLoad: false });
@@ -66,6 +68,19 @@ function ProductDetails() {
       if (result?.id) trackProductView(result.id);
     });
   }, [productId, getProduct]);
+
+  // The "Order" button on a product card opens this page with ?order=1:
+  // go straight to the order form (or the sign-in prompt).
+  const wantsOrder = searchParams.get("order") === "1";
+  useEffect(() => {
+    if (!wantsOrder || !product || authLoading) return;
+    const timer = setTimeout(() => {
+      setSearchParams({}, { replace: true });
+      if (user) setOrderModalOpen(true);
+      else setSignInOpen(true);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [wantsOrder, product, authLoading, user, setSearchParams]);
 
   if (loading && !product) {
     return <Loader message="Loading product..." />;
