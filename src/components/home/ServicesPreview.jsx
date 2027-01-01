@@ -12,8 +12,7 @@ function ServicePreview() {
     <section className="mm-section mm-container">
       <div className="mm-section__head">
         <div>
-          <span className="mm-eyebrow">A LITTLE HELP GOES A LONG WAY</span>
-          <h2>Campus services, sorted.</h2>
+          <h2>Campus services</h2>
         </div>
 
         <Link to="/services" className="mm-viewall">
