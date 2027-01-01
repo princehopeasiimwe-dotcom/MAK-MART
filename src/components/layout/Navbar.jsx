@@ -135,7 +135,7 @@ function Navbar() {
         </div>
       </div>
 
-      <nav className="mm-nav" aria-label="Main">
+      <nav className={`mm-nav ${location.pathname === "/" ? "mm-nav--home" : ""}`} aria-label="Main">
         <div className="mm-nav__scroll mm-container">
           <NavLink to="/" end className="mm-nav__link">
             Home
