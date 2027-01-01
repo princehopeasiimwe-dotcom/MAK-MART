@@ -38,7 +38,6 @@ function CategoryChips({ categories = [] }) {
     <section className="mm-section mm-container">
       <div className="mm-section__head">
         <div>
-          <span className="mm-eyebrow">SOMETHING FOR EVERY STUDENT</span>
           <h2>Shop by category</h2>
         </div>
 
