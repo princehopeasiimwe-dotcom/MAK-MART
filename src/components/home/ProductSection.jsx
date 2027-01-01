@@ -4,7 +4,7 @@ import ProductCard from "../marketplace/productcard";
 
 function ProductSection({
   title = "Campus favourites",
-  subtitle = "TRENDING ON MAK MART",
+  subtitle = "",
   products = [],
   loading = false,
   viewAllTo = "/marketplace/products",
@@ -13,7 +13,7 @@ function ProductSection({
     <section className="mm-section mm-container">
       <div className="mm-section__head">
         <div>
-          <span className="mm-eyebrow">{subtitle}</span>
+          {subtitle && <span className="mm-eyebrow">{subtitle}</span>}
           <h2>{title}</h2>
         </div>
 
